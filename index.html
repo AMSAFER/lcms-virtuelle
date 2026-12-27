@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LC-MS virtuelle — v17 Master</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#e9eef5;--panel:#fff;--panel-alt:#f8fafc;--ink:#0f172a;--mut:#475569;--line:#cbd5e1;--line-soft:#e2e8f0;--hdr-band:#e2e8f0;--hdr-ink:#334155;--zebra:#f8fafc;--hover:#eef6f6;--console:#0f172a;--console-2:#1e293b;--console-line:#334155;--console-ink:#f8fafc;--console-mut:#94a3b8;--acc:#059669;--acc-hov:#047857;--teal:#0f766e;--on:#fff;--warn:#b45309;--warn-bg:#fffbeb;--warn-line:#fcd34d;--scr:#0b1220;--lcd:#020617;--lcd-line:#1e293b;--lcd-val:#34d399;--lit:#f59e0b;--tr:#6fd3c4;--r:5px;--mono:"JetBrains Mono",ui-monospace,monospace;--sans:"Source Sans 3",system-ui,-apple-system,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1120;--panel:#131c2e;--panel-alt:#0f172a;--ink:#e2e8f0;--mut:#94a3b8;--line:#263449;--line-soft:#1e293b;--hdr-band:#1a263b;--hdr-ink:#cbd5e1;--zebra:#101827;--hover:#182a38;--console:#070c16;--console-2:#0f172a;--console-line:#1e293b;--console-ink:#f1f5f9;--console-mut:#94a3b8;--acc:#10b981;--acc-hov:#059669;--teal:#2dd4bf;--on:#022c22;--warn:#f59e0b;--warn-bg:#291f0a;--warn-line:#92400e;--scr:#070d18;--lcd:#020617;--lcd-line:#1e293b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1120;--panel:#131c2e;--panel-alt:#0f172a;--ink:#e2e8f0;--mut:#94a3b8;--line:#263449;--line-soft:#1e293b;--hdr-band:#1a263b;--hdr-ink:#cbd5e1;--zebra:#101827;--hover:#182a38;--console:#070c16;--console-2:#0f172a;--console-line:#1e293b;--console-ink:#f1f5f9;--console-mut:#94a3b8;--acc:#10b981;--acc-hov:#059669;--teal:#2dd4bf;--on:#022c22;--warn:#f59e0b;--warn-bg:#291f0a;--warn-line:#92400e;--scr:#070d18;--lcd:#020617;--lcd-line:#1e293b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+header{width:100%;padding:12px 20px 10px;background:linear-gradient(180deg,var(--console),var(--console-2));color:var(--console-ink);border-bottom:1px solid var(--console-line)}
+header h1{margin:0;font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1 span{font:600 11px/1 var(--mono);color:#6ee7b7;background:rgba(16,185,129,.14);border:1px solid rgba(52,211,153,.35);padding:4px 7px;border-radius:4px;letter-spacing:.04em;text-transform:uppercase}
+header>p{margin:3px 0 0;color:var(--console-mut);font-size:12.5px;max-width:1180px}
+.hdr-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:9px}
+header label{color:#cbd5e1;font-size:12.5px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+header select,header input[type=text]{background:#020617;color:#f8fafc;border:1px solid #475569;border-radius:4px;padding:4px 8px;font:500 12.5px var(--mono);width:auto}
+#themeBtn{background:rgba(255,255,255,.08);color:var(--console-ink);border:1px solid #475569;border-radius:4px;padding:4px 9px;font-size:13px;line-height:1.1}
+#themeBtn:hover{background:rgba(255,255,255,.16)}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 16px 24px;max-width:1760px;margin:0 auto;align-items:start}
+@media(min-width:1100px){main{grid-template-columns:minmax(345px,35%) minmax(0,1fr)}main>.left{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}}
+main>*{min-width:0}.left,main>div:not(.left){display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;box-shadow:0 1px 2px rgba(15,23,42,.05);min-width:0}
+.panel>h2{margin:-10px -12px 9px;padding:6px 12px;background:var(--hdr-band);border-bottom:1px solid var(--line);border-radius:calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0;font:700 11px/1.25 var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--hdr-ink)}
+.row{display:grid;grid-template-columns:1fr 82px 48px;gap:6px;align-items:center;margin:3px 0;font-size:12.5px;min-height:26px}.row small{color:var(--mut);font:500 11px var(--mono);white-space:nowrap}
+input[type=number],input[type=text],textarea,select{font:500 12.5px var(--mono);padding:3px 6px;border:1px solid var(--line);border-radius:4px;background:var(--panel-alt);color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=number]{width:100%;text-align:right}input[type=text],select{width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 2px rgba(15,118,110,.16);outline:none}
+.chk{display:flex;gap:6px;align-items:center;font-size:12.5px;margin:2px 0;cursor:pointer}.chk input{accent-color:var(--acc);margin:0}
+#cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}#cmp .chk{font-size:12px;padding:2px 4px;border-radius:3px}#cmp .chk:hover{background:var(--bg)}
+button{font:600 12.5px/1.2 var(--sans);border-radius:4px;border:1px solid var(--line);background:var(--panel-alt);color:var(--ink);padding:6px 10px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{background:var(--bg);border-color:#94a3b8}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.go{background:var(--acc);color:var(--on);border-color:var(--acc-hov);width:100%;padding:9px 12px;font-size:13.5px;font-weight:700;letter-spacing:.02em}
+button.go:hover{background:var(--acc-hov)}
+button.go.dirty{background:var(--warn);border-color:#92400e;color:#fff}
+#rst{width:100%;margin-top:6px;background:transparent;color:var(--mut);font-size:12px;padding:5px 10px}
+#dirty{font-size:12px;color:var(--warn);margin:5px 0 0;min-height:15px;font-weight:600}
+.btns{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}.btns button{flex:1;font-size:12px;padding:5px 7px;white-space:nowrap}
+.btns:has(#p1){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 8px}
+.screen{background:var(--scr);border-radius:var(--r);padding:10px;border:1px solid #1e293b;box-shadow:0 2px 6px rgba(15,23,42,.18)}
+.top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.top>span{background:var(--lcd);border:1px solid var(--lcd-line);border-left:3px solid #10b981;border-radius:4px;padding:5px 9px;color:#94a3b8;font:600 11px/1.25 var(--mono);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;justify-content:space-between;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top>span b{color:var(--lcd-val);font-size:14.5px;font-weight:600}
+.top>span:nth-child(3){border-left-color:#38bdf8}.top>span:nth-child(3) b{color:#7dd3fc}
+.top>span:nth-child(4){border-left-color:#f59e0b}.top>span:nth-child(4) b{color:#fbbf24}
+@media(max-width:720px){.top{grid-template-columns:repeat(2,minmax(0,1fr))}}
+canvas{width:100%;display:block;touch-action:none;border-radius:3px}
+.pipe{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;overflow-x:auto;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+#lcSvg{width:100%;min-width:640px;height:auto;display:block}
+.st-svg{cursor:pointer;outline:none}
+.st-svg rect.box{fill:var(--panel-alt);stroke:var(--line);stroke-width:1.4;transition:fill .2s,stroke .2s}
+.st-svg .ico{stroke:var(--mut);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.st-svg .ico-fill{fill:var(--mut)}
+.st-svg text.lbl{fill:var(--ink);font:600 10.5px var(--sans);text-anchor:middle}
+.st-svg text.sub{fill:var(--mut);font:500 8.5px var(--mono);text-anchor:middle}
+.st-svg:hover rect.box{stroke:var(--acc)}.st-svg:focus-visible rect.box{stroke:var(--acc);stroke-width:2.5}
+.st-svg.on rect.box{fill:#fef3c7;stroke:#d97706;stroke-width:2}
+.st-svg.on .ico{stroke:#78350f}.st-svg.on .ico-fill{fill:#78350f}
+.st-svg.on text.lbl{fill:#451a03}.st-svg.on text.sub{fill:#92400e}
+.st-svg.cid-on .cid-dot{fill:#ef4444;opacity:.95}
+.cid-dot{fill:var(--mut);opacity:.2}
+.flow-line{stroke:var(--line);stroke-width:2.2;fill:none;stroke-dasharray:6 5}
+.pipe.running .flow-line{stroke:var(--lit);animation:flowDash .65s linear infinite}
+@keyframes flowDash{to{stroke-dashoffset:-22}}
+.sig-wave{stroke:var(--acc);fill:none;stroke-width:1.7;opacity:.3}
+.st-svg.on .sig-wave{stroke:#b45309;opacity:1;animation:sigPulse .9s ease-in-out infinite alternate}
+@keyframes sigPulse{from{opacity:.45}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.pipe.running .flow-line,.st-svg.on .sig-wave{animation:none}}
+#cap{min-height:22px;margin:0;font-size:12px;color:var(--mut);padding:0 2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px;align-items:start}
+.two-eq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+@media(max-width:1320px){.two,.two-eq{grid-template-columns:1fr}}
+#warn p{margin:3px 0;font-size:12.5px;color:var(--warn);line-height:1.35}#warn p.ok{color:var(--acc);font-weight:600}
+.table-wrap{overflow:auto;max-width:100%;max-height:320px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{position:sticky;top:0;z-index:2;background:var(--hdr-band);color:var(--hdr-ink);border-bottom:2px solid var(--line);border-right:1px solid var(--line-soft);padding:5px 7px;font:700 10.5px/1.2 var(--sans);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+td,th{text-align:left;padding:4px 7px;border-bottom:1px solid var(--line-soft);border-right:1px solid var(--line-soft)}
+td:last-child,th:last-child{border-right:none}
+td:nth-child(n+2),th:nth-child(n+2){font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:nth-child(even){background:var(--zebra)}tbody tr:hover{background:var(--hover)}
+#jT{min-width:740px}#jT td,#jT th{font-family:inherit;text-align:left;font-size:12px;vertical-align:top}#jT small{color:var(--mut)}
+details summary{cursor:pointer;color:var(--teal);font-size:12.5px;font-weight:600}
+.note{font-size:11.5px;color:var(--mut);margin:4px 0 0}
+.badge-ok{color:var(--acc);font-weight:700}.badge-err{color:var(--warn);font-weight:700}
+footer{max-width:1760px;margin:0 auto;padding:8px 16px 20px;color:var(--mut);font-size:11.5px;border-top:1px solid var(--line)}
+body[data-mode="simple"] .adv{display:none!important}body[data-mode="exam"] .noexam{display:none!important}
+.examonly,.simpleonly,.cmponly{display:none}
+body[data-mode="exam"] .examonly{display:block}body[data-mode="simple"] .simpleonly{display:block}body[data-mode="complet"] .cmponly{display:block}
+@media print{main>.left{position:static;max-height:none;overflow:visible}#themeBtn{display:none}}
+</style></head>
+<body data-mode="simple">
+<header><h1>LC-MS virtuelle <span>v17 Master</span></h1><p>Poste pédagogique (modèle semi-empirique) : gradient C18 / HILIC, source ESI, QqQ (Scan, SIM, PIS, MRM), courbe d’optimisation CE, diagnostic de pannes LC-MS et peptide multichargé.</p><div class="hdr-bar"><label>Mode <select id="mode"><option value="simple" selected>Simple — QCM</option><option value="complet">Complet — fiche de TP</option><option value="exam">Examen — défi de méthode</option></select></label><label title="Saisissez votre nom avant de répondre aux évaluations.">Étudiant <input type="text" id="nm" placeholder="Nom Prénom" style="width:175px"></label><button id="themeBtn" type="button" title="Basculer thème clair / sombre">☀ / ☾</button></div></header>
+<main>
+<div class="left">
+<section class="panel" id="colPanel"><h2>Colonne et phases mobiles</h2>
+<label class="row" style="grid-template-columns:1fr 1.5fr"><span>Colonne</span><select id="col"><option value="rp">C18 (phase inverse)</option><option value="hi">HILIC amide</option></select></label><p id="colt" class="note"></p>
+<label class="row" style="grid-template-columns:1fr 1.5fr"><span>Additif</span><select id="add"><option value="af">Ac. formique 0,1 %</option><option value="tfa">TFA 0,1 %</option><option value="nh4">Formiate d’ammonium</option><option value="nh3">Ammoniaque (pH 10)</option></select></label>
+<label class="row" style="grid-template-columns:1fr 1.5fr"><span>Élution</span><select id="el"><option value="gr">Gradient</option><option value="iso">Isocratique (%B constant)</option></select></label>
+<div id="c1"></div><div id="pH" class="note"></div></section>
+<section class="panel" id="esiPanel"><h2>Source ESI et analyseur QqQ</h2>
+<label class="row" style="grid-template-columns:1fr 1.5fr"><span>Polarité</span><select id="pol"><option value="+">ESI positif</option><option value="-">ESI négatif</option></select></label>
+<div id="c2" class="adv"></div>
+<label class="row adv" style="grid-template-columns:1fr 1.5fr"><span>Acquisition</span><select id="acq"><option value="scan">Scan (Q1)</option><option value="sim">SIM</option><option value="pis">Balayage d’ions produits (MS/MS)</option><option value="mrm">MRM (MS/MS)</option></select></label>
+<label class="row adv" style="grid-template-columns:1fr 1.5fr"><span>Ions SIM (m/z)</span><input type="text" id="sim" value="152.07, 195.09"></label>
+<label class="row adv" style="grid-template-columns:1fr 1.5fr"><span>Transition MRM / précurseur</span><input type="text" id="mrm" value="195.09>138.07"></label></section>
+<section class="panel"><h2>Échantillon</h2><div id="cmp"></div></section>
+<section class="panel"><h2>Préréglages et lancement</h2><div class="btns"><button id="p1">Mélange standard</button><button id="p2">Acides en ESI−</button><button id="p3">Avec TFA</button><button class="adv" id="p4">MRM caféine</button><button id="p5">Mélange en HILIC</button><button class="adv" id="p6">Peptide ESI+</button></div>
+<label class="row" style="grid-template-columns:1fr 1fr"><span>Vitesse</span><select id="spd"><option value="30">×30</option><option value="60" selected>×60</option><option value="150">×150</option></select></label>
+<button class="go" id="go">Lancer l’analyse</button><p id="dirty" role="status" aria-live="polite"></p><button id="rst" type="button">Tout réinitialiser</button></section>
+<section class="panel simpleonly" id="qcm"><h2>QCM de découverte</h2><div id="qb"></div><button id="qv" style="margin-top:8px">Corriger le QCM</button><div id="qr" style="font-size:13px;margin-top:8px"></div></section>
+<section class="panel cmponly" id="tp"><h2>Fiche de TP (correction automatique)</h2><p class="note">Réalisez les manipulations avec le simulateur, puis saisissez vos résultats.</p><div id="tpb"></div><button id="tpv" style="margin-top:8px">Corriger la fiche</button><div id="tpr" style="font-size:13px;margin-top:8px"></div></section>
+<section class="panel examonly" id="exm"><h2>Mode examen</h2><p style="font-size:13px;margin:2px 0 6px">Réglez une méthode LC-MS pour les sept composés de base (aides désactivées).</p><ul style="margin:0 0 8px 18px;padding:0;font-size:12.5px"><li>Tous les 7 composés sont élués</li><li>Rs ≥ <span id="exR">1,5</span> entre pics voisins</li><li>Au moins 5 composés détectés</li><li>Aucun composé au volume mort</li><li>Analyse de <span id="exT">14</span> min au plus</li><li>C18 : ≥ 5 % B au départ ; HILIC : ≤ 95 % B</li><li>Rééquilibration ≥ 5 V<sub>col</sub> (C18) ou ≥ 10 V<sub>col</sub> (HILIC)</li><li>Évalué à 100 ng/mL, 5 µL, en gradient</li></ul><button id="exb">Évaluer ma méthode</button><div id="exr" style="font-size:13px;margin-top:8px"></div></section>
+<section class="panel adv noexam" id="ex"></section>
+<section class="panel" id="bilp"><h2>Bilan à remettre</h2><textarea id="bil" readonly rows="6" style="width:100%" placeholder="Le bilan apparaît après une évaluation (QCM, fiche de TP ou examen)."></textarea><div class="btns"><button id="bilCopy" type="button">Copier le bilan</button></div><p id="bilMsg" class="note" role="status" aria-live="polite"></p><details style="margin-top:6px"><summary>Enseignant : vérifier un bilan</summary><textarea id="vtx" rows="5" style="width:100%;margin-top:4px"></textarea><button id="vbt" type="button" style="margin-top:4px">Vérifier</button> <span id="vrs" style="font-size:12.5px"></span><p class="note" style="margin-top:4px">Note : le champ <code>Code</code> repose sur une empreinte locale (<code>sig()</code>) destinée à détecter les modifications accidentelles ou l’étourderie. Ce n’est pas une signature cryptographique ; pour une évaluation notée à fort enjeu, privilégiez une passation surveillée ou une vérification externe.</p></details></section>
+</div>
+<div>
+<section class="screen"><div class="top"><span>t = <b id="rt">0,00</b> min</span><span>%B = <b id="rb">—</b></span><span>P ≈ <b id="rp">—</b> bar</span><span>Signal = <b id="rs">0</b></span></div>
+<canvas id="cv" height="300" tabindex="0" aria-label="Chromatogramme LC-MS"></canvas></section>
+<div class="btns adv" style="align-items:center;margin:0"><span style="font-size:12.5px;color:var(--mut);font-weight:600">Zoom :</span><button id="z1">+</button><button id="z2">−</button><button id="zl">◀</button><button id="zr">▶</button><button id="z0">Tout afficher</button><label class="chk"><input type="checkbox" id="zy" checked>Ajuster l’axe Y</label><label class="chk"><input type="checkbox" id="supc">Suppression d’ions</label><label class="chk"><input type="checkbox" id="mxOn">Injecter en matrice</label></div>
+<button id="zreset" style="display:none;font-size:12px;padding:4px 10px;align-self:flex-start">↺ Vue complète</button>
+<div class="pipe" id="pipe"></div><p id="cap">Prêt. Lancez l’analyse pour suivre le trajet de l’échantillon.</p>
+<div class="two">
+<section class="panel"><h2 id="sph">Spectre de masse</h2><canvas id="sp" height="220" style="background:var(--scr)"></canvas><p id="frag" class="noexam" style="margin:6px 0 0;font-size:13px;color:var(--teal);font-weight:600">Cliquez sur une barre pour l’annoter.</p><p class="noexam note">Fragments simplifiés à but pédagogique. Comparez à des spectres réels : <a href="https://massbank.eu/MassBank/" target="_blank" rel="noopener" style="color:var(--teal)">MassBank Europe</a> · <a href="https://mona.fiehnlab.ucdavis.edu/" target="_blank" rel="noopener" style="color:var(--teal)">MoNA</a> · <a href="https://gnps.ucsd.edu/" target="_blank" rel="noopener" style="color:var(--teal)">GNPS</a></p></section>
+<div class="left"><section class="panel noexam"><h2>Contrôle de la méthode</h2><div id="warn"></div></section>
+<section class="panel"><h2>Pics détectés</h2><div class="table-wrap"><table><thead><tr><th>Composé</th><th>tR*</th><th>k*</th><th>Aire %</th><th>Rs</th></tr></thead><tbody id="tb"></tbody></table></div><p class="note">* tR en min, k* = (tR − t₀ − tD)/t₀ en gradient ; Rs &lt; 1,5 en orange ; valeurs indicatives.</p></section></div>
+</div>
+<div class="two-eq adv noexam">
+<section class="panel" id="cePanel"><h2>Optimisation CE (MS/MS — Q2 / CID)</h2>
+<label class="row" style="grid-template-columns:1fr 1.6fr"><span>Analyte</span><select id="ceComp"></select></label>
+<p id="ceVal" class="note" role="status" aria-live="polite" style="margin:0 0 4px">CE active : 22 eV</p>
+<canvas id="ceCv" height="175" style="background:var(--scr);cursor:crosshair" aria-label="Courbe intensité en fonction de l'énergie de collision CE"></canvas>
+<p id="ceNote" class="note">Cliquez sur la courbe pour régler l’énergie de collision CE (eV).</p></section>
+<section class="panel" id="diagPanel"><h2>Diagnostic de pannes LC-MS &amp; profil P(t)</h2>
+<div class="btns" style="margin:0 0 6px"><select id="faultMode" style="flex:2"><option value="none" selected>Instrument nominal</option><option value="clogged_frit">Fritté / colonne colmaté</option><option value="air_bubble">Bulle d’air dans la pompe</option><option value="na_contam">Contamination sodique (Na⁺)</option><option value="dirty_source">Source ESI encrassée</option></select><button id="faultRand" type="button">Panne aléatoire</button></div>
+<div id="faultQuiz" style="display:none;margin:0 0 6px"><div class="btns" style="margin:0"><select id="faultGuess" style="flex:2"><option value="">Votre diagnostic…</option><option value="clogged_frit">Fritté colmaté</option><option value="air_bubble">Bulle d’air (pompe)</option><option value="na_contam">Contamination Na⁺</option><option value="dirty_source">Source ESI encrassée</option></select><button id="faultCheck" type="button">Vérifier</button></div><p id="faultFb" class="note"></p></div>
+<canvas id="diagCv" height="145" style="background:var(--scr)" aria-label="Profil de pression pompe au cours du gradient"></canvas>
+<p id="diagNote" class="note">Profil de pression P(t) simulé : observez les surpressions, oscillations, adduits [M+Na]⁺ ou pertes de sensibilité.</p></section>
+</div>
+<section class="panel adv noexam" id="jrnP"><h2>Journal des essais et superposition (max 3 traces)</h2><p class="note">Comparez C18 vs HILIC, Acide formique vs TFA, ou solvant pur vs matrice en figeant un essai avant de lancer le suivant.</p><div class="btns"><button id="jAdd" type="button">Ajouter l’essai au journal</button><button id="jFreeze" type="button">Figer l’essai (superposer)</button><button id="jUnfreeze" type="button">Effacer les superpositions</button></div><label class="chk"><input type="checkbox" id="jAuto">Ajouter automatiquement chaque analyse</label><div class="table-wrap"><table id="jT"><thead><tr><th>Essai</th><th>Colonne</th><th>Additif / pH</th><th>ESI / Acq</th><th>Gradient</th><th>Débit · T</th><th>t₀</th><th>Pmax</th><th>Pics</th><th>Rs min</th></tr></thead><tbody id="jB"></tbody></table></div><div class="btns"><button id="jCsv" type="button">Exporter le journal (CSV)</button><button id="jCopy" type="button">Copier le journal</button><button id="jClr" type="button">Effacer le journal</button></div><p id="jMsg" class="note" role="status" aria-live="polite"></p></section>
+<section class="panel adv" id="cal"><h2>Courbe de calibration et effet de matrice</h2><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12.5px"><label>Composé <select id="calC" style="width:auto"></select></label><label class="chk"><input type="checkbox" id="calMx">Échantillon en matrice</label><label>Matrice <select id="calM" style="width:auto"><option value="pl">plasma (phospholipides)</option><option value="ur">urine (sels)</option></select></label><label class="chk"><input type="checkbox" id="calIS">Étalon interne marqué (SIL-IS)</label><label>Régression <select id="calW" style="width:auto"><option value="1">non pondérée</option><option value="2" selected>pondérée 1/x</option></select></label><label>Réplicats <select id="calN" style="width:auto"><option value="1">1</option><option value="3" selected>3</option></select></label></div><div class="btns"><button id="calRun">Générer la gamme (6 niveaux + 3 QC)</button><button id="mfRun" type="button">Évaluer l’effet de matrice (6 lots)</button></div><canvas id="calc" height="200" style="background:var(--scr)"></canvas><div id="calRes" style="font-size:13px;margin-top:6px"></div></section></div>
+</main>
+<footer>LC-MS virtuelle v17 Master — poste d’instrumentation pédagogique, schéma SVG QqQ, optimisation CE, diagnostic de pannes LC-MS, peptide multichargé, superposition 3 traces, journal CSV, évaluation sécurisée. Données simulées à des fins d’enseignement.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const D=[
+{id:'met',n:'Metformine',M:129.1014,c:4,t:'b',pk:12.4,phi:24,rp:60,rn:0,fr:{p:[[71.06,20,'fragment guanidinique caractéristique'],[60.06,30,'fragment caractéristique']],n:[]}},
+{id:'par',n:'Paracétamol',M:151.0633,c:8,t:'n',phi:14,rp:70,rn:25,fr:{p:[[110.06,22,'perte de C₂H₂O (cétène, 42)'],[93.03,28,'perte de NH₃ depuis m/z 110'],[65.04,38,'perte de CO depuis m/z 93']],n:[[107.05,22,'perte de HNCO (43)']]}},
+{id:'caf',n:'Caféine',M:194.0804,c:8,t:'n',phi:20,rp:100,rn:2,fr:{p:[[138.07,22,'perte de CH₃NCO (57)'],[110.07,30,'perte de CO depuis m/z 138']],n:[]}},
+{id:'asa',n:'Acide acétylsalicylique',M:180.0423,c:9,t:'a',pk:3.5,phi:34,rp:8,rn:90,fr:{p:[[163.04,10,'perte de H₂O (18)']],n:[[137.02,15,'perte de C₂H₂O (cétène, 42)'],[93.03,28,'perte de CO₂ depuis m/z 137']]}},
+{id:'pro',n:'Propranolol',M:259.1572,c:16,t:'b',pk:9.5,phi:60,rp:130,rn:1,fr:{p:[[116.11,25,'chaîne N-isopropylaminopropanol'],[183.08,20,'perte d’isopropylamine et d’eau (59 + 18 = 77)'],[157.06,32,'fragment naphtyle']],n:[]}},
+{id:'dia',n:'Diazépam',M:284.0716,c:16,t:'n',phi:62,rp:110,rn:3,fr:{p:[[257.07,28,'perte de CO (28)'],[193.05,35,'fragment caractéristique'],[154.03,38,'fragment caractéristique']],n:[]}},
+{id:'ibu',n:'Ibuprofène',M:206.1307,c:13,t:'a',pk:4.4,phi:70,rp:4,rn:80,fr:{p:[[161.13,15,'perte de HCOOH (46)']],n:[[161.13,12,'perte de CO₂ (44)']]}},
+{id:'brd',n:'Bradykinine (peptide)',opt:1,M:1059.5614,c:50,t:'b',pk:12.0,phi:54,rp:95,rn:2,fr:{p:[[175.12,32,'ion y₁ (Arg)'],[120.08,36,'immonium Phe'],[70.07,40,'immonium Pro']],n:[]}}];
+const HP={met:72,par:86,caf:88,asa:92,pro:84,dia:92,ibu:95,brd:84};
+const S1=[['b0','%B initial','%',0,100,1,5],['b1','%B final','%',0,100,1,95],['tg','Durée du gradient','min',2,30,1,10],['th','Palier final','min',0,6,0.5,2],['flow','Débit','mL/min',0.1,0.6,0.05,0.3],['teq','Rééquilibration','min',0,10,.5,4],['temp','Température colonne','°C',20,80,1,40],['conc','Concentration','ng/mL',1,1000,1,100],['vinj','Volume injecté','µL',1,20,1,5]];
+const S2=[['cap','Capillaire','kV',0.5,5,0.1,3],['dT','T désolvatation','°C',150,600,25,400],['cone','Tension de cône','V',10,120,5,30],['lo','m/z minimum','',50,300,10,80],['hi','m/z maximum','',200,600,10,400],['ce','Énergie collision','eV',5,60,1,22]];
+const row=s=>`<label class="row"><span>${s[1]}</span><input type="number" id="${s[0]}" min="${s[3]}" max="${s[4]}" step="${s[5]}" value="${s[6]}"><small>${s[2]}</small></label>`;
+$('c1').innerHTML=S1.map(row).join('');$('c2').innerHTML=S2.map(row).join('');
+$('cmp').innerHTML=D.map(c=>`<label class="chk"><input type="checkbox" id="c_${c.id}"${c.opt?'':' checked'}>${c.n}</label>`).join('');
+
+(function buildPipe(){
+ const nodes=[
+  {id:'s0',x:8,w:102,lbl:'Pompes + grad.',sub:'A/B binaire',tg:'colPanel',ico:'<rect class="ico" x="28" y="22" width="16" height="26" rx="2"/><rect class="ico" x="50" y="22" width="16" height="26" rx="2"/><circle class="ico" cx="84" cy="36" r="10"/><line class="ico" x1="44" y1="35" x2="50" y2="35"/><line class="ico" x1="66" y1="35" x2="74" y2="35"/>'},
+  {id:'s1',x:126,w:92,lbl:'Injecteur',sub:'Boucle µL',tg:'vinj',ico:'<line class="ico" x1="172" y1="19" x2="172" y2="35"/><rect class="ico" x="155" y="32" width="34" height="16" rx="8"/><circle class="ico-fill" cx="172" cy="40" r="2.2"/>'},
+  {id:'s2',x:234,w:106,lbl:'Colonne',sub:'C18',sid:'s2sub',tg:'col',ico:'<rect class="ico" x="255" y="30" width="64" height="18" rx="4"/><line class="ico" x1="266" y1="30" x2="266" y2="48"/><line class="ico" x1="308" y1="30" x2="308" y2="48"/><line class="ico" x1="274" y1="39" x2="300" y2="39" stroke-dasharray="3 3"/>'},
+  {id:'s3',x:356,w:100,lbl:'Source ESI',sub:'ESI+',sid:'s3sub',tg:'esiPanel',ico:'<path class="ico" d="M376,39 L402,39 L408,35"/><circle class="ico-fill" cx="416" cy="33" r="2"/><circle class="ico-fill" cx="422" cy="41" r="2.4"/><circle class="ico-fill" cx="430" cy="35" r="1.6"/><circle class="ico-fill" cx="428" cy="45" r="1.8"/>'},
+  {id:'s4',x:472,w:102,lbl:'Q1',sub:'balaye m/z',sid:'s4sub',tg:'acq',ico:'<line class="ico" x1="494" y1="28" x2="552" y2="28" stroke-width="2.8"/><line class="ico" x1="494" y1="50" x2="552" y2="50" stroke-width="2.8"/><path class="ico" d="M494,39 Q508,33 523,39 T552,39"/>'},
+  {id:'s5',x:590,w:112,lbl:'Cellule Q2',sub:'transmet',sid:'s5sub',tg:'ce',ico:'<rect class="ico" x="614" y="25" width="64" height="28" rx="4" stroke-dasharray="3 2"/><circle class="cid-dot" cx="630" cy="34" r="2.5"/><circle class="cid-dot" cx="646" cy="44" r="2.8"/><circle class="cid-dot" cx="662" cy="35" r="2.5"/>'},
+  {id:'s6',x:718,w:102,lbl:'Q3',sub:'transmet',sid:'s6sub',tg:'mrm',ico:'<line class="ico" x1="740" y1="28" x2="798" y2="28" stroke-width="2.8"/><line class="ico" x1="740" y1="50" x2="798" y2="50" stroke-width="2.8"/><path class="ico" d="M740,39 Q754,33 769,39 T798,39"/>'},
+  {id:'s7',x:836,w:112,lbl:'Détecteur',sub:'EM / Signal',tg:'cv',ico:'<path class="ico" d="M862,28 L896,23 L896,53 L862,48 Z"/><path class="sig-wave" d="M900,38 L907,38 L910,27 L914,48 L918,33 L921,38 L926,38"/>'}
+ ];
+ let lines='';for(let i=0;i<nodes.length-1;i++){const a=nodes[i],b=nodes[i+1];lines+=`<line class="flow-line" x1="${a.x+a.w}" y1="58" x2="${b.x}" y2="58"/>`}
+ const gs=nodes.map(n=>`<g class="st-svg" id="${n.id}" role="button" tabindex="0" data-tg="${n.tg}" aria-label="${n.lbl}"><title>${n.lbl} — cliquer pour accéder aux réglages</title><rect class="box" x="${n.x}" y="12" width="${n.w}" height="92" rx="8"/>${n.ico}<text class="lbl" x="${n.x+n.w/2}" y="76">${n.lbl}</text><text class="sub"${n.sid?' id="'+n.sid+'"':''} x="${n.x+n.w/2}" y="92">${n.sub}</text></g>`).join('');
+ $('pipe').innerHTML=`<svg id="lcSvg" viewBox="0 0 956 116" role="group" aria-label="Schéma interactif LC-MS/MS">${lines}${gs}</svg>`;
+ $('pipe').querySelectorAll('.st-svg').forEach(el=>{const go=()=>{const t=$(el.dataset.tg);if(t)t.scrollIntoView({behavior:'smooth',block:'center'})};el.addEventListener('click',go);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+})();
+
+let HIDDEN_FAULT=null,FAULT_OVERRIDE=null;
+const currentFault=()=>FAULT_OVERRIDE||HIDDEN_FAULT||($('faultMode')?$('faultMode').value:'none');
+const nom=fn=>{const prev=FAULT_OVERRIDE;FAULT_OVERRIDE='none';try{return fn()}finally{FAULT_OVERRIDE=prev}};
+
+const cl=(s,v)=>Math.min(s[4],Math.max(s[3],isFinite(v)?v:s[6]));
+const P=()=>{const p={sel:{}};[...S1,...S2].forEach(s=>p[s[0]]=cl(s,parseFloat($(s[0]).value)));D.forEach(c=>p.sel[c.id]=$('c_'+c.id).checked);
+ p.mx=$('calM').value;p.mxOn=$('mxOn').checked;p.el=$('el').value;if(p.el=='iso'){p.b1g=p.b1;p.b1=p.b0}p.col=$('col').value;p.add=$('add').value;p.pol=$('pol').value;p.acq=document.body.dataset.mode=='simple'?'scan':$('acq').value;p.sim=$('sim').value.split(/[ ,;]+/).map(Number).filter(Boolean);
+ const mp=$('mrm').value.split('>').map(v=>parseFloat(String(v).trim().replace(',','.')));
+ p.mrm=[Number.isFinite(mp[0])?mp[0]:NaN,Number.isFinite(mp[1])?mp[1]:NaN];
+ return p};
+const hs=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0},mb=a=>()=>{a=a+1831565813|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const RNGn=name=>mb(hs('lcms|'+(name||'').trim().toLowerCase())),RNG=()=>RNGn($('nm').value),sig=t=>hs('v6|'+t).toString(16).toUpperCase().padStart(8,'0');
+const visc=(x,T)=>(.89*(1-x)+.37*x+2.3*x*(1-x)**4)*Math.exp(-.02*(T-25));
+const pAt=(p,pct,t=0)=>{const f=currentFault(),b=2100*p.flow*visc(pct/100,p.temp);return b+(f=='clogged_frit'?380:0)+(f=='air_bubble'?-b*.28*(.5-.5*Math.cos(t*7.8))*(Math.sin(t*3.1)>0?1:.35):0)};
+const pmax=p=>{const a=Math.min(p.b0,p.b1),b=Math.max(p.b0,p.b1);let m=0;for(let x=a;x<=b+.01;x+=Math.max(1,(b-a)/20))m=Math.max(m,2100*p.flow*visc(x/100,p.temp));return m+(currentFault()=='clogged_frit'?380:0)};
+const PH={af:2.7,tfa:2,nh4:6.8,nh3:10},AFp={af:1,tfa:.15,nh4:.8,nh3:.35},AFn={af:.35,tfa:.05,nh4:.8,nh3:1.2};
+const ADD_LAB={af:'AF 0,1 %',tfa:'TFA 0,1 %',nh4:'Form. NH₄',nh3:'NH₃ pH 10'};
+const pmz=(c,p)=>c.id=='brd'&&p.pol=='+'?(c.M+3*1.00728)/3:(p.pol=='+'?c.M+1.00728:c.M-1.00728);
+function zones(p){const hi=p.col=='hi',M=p.mx=='ur'?(hi?[.25,1.7]:[1.6,.17]):[1,1];return(hi?[[88,.4,5],[66,.35,6]]:[[1,.5,6],[75,.6,14]]).map((z,i)=>[z[0],z[1]*M[i],z[2]])}
+function gs(f,Z){return Math.min(.9,Z.reduce((a,z)=>a+z[1]*Math.exp(-(((f-z[0])/z[2])**2)),0))}
+function supp(k,p){return gs(k.phi,zones(p))}
+function supT(m,t){const p=m.p,lo=Math.min(p.b0,p.b1),hi=Math.max(p.b0,p.b1);return gs(Math.min(hi,Math.max(lo,p.b0+(p.b1-p.b0)/p.tg*Math.max(0,t-m.tD-m.t0-.5))),zones(p))}
+function model(p){
+ const F=p.flow,t0=0.225/F,tD=0.1/F,sg=(p.b1-p.b0)/p.tg,sl=Math.max(.5,Math.abs(sg)),pH=PH[p.add],iso=p.el=='iso',tf=1+(40-p.temp)*.006,tEnd=0.5+p.tg+p.th+tD+t0,fm=p.conc*p.vinj/500,sat=1.15*fm/(1+.15*fm),ov=(1+Math.max(0,fm-5)*.05)*(1+Math.max(0,p.vinj-8)*.04),ft=currentFault();
+ const pk=D.filter(c=>p.sel[c.id]).map(c=>{
+  const mEff=Math.min(350,c.M),a=c.t=='a'?1/(1+10**(c.pk-pH)):c.t=='b'?1/(1+10**(pH-c.pk)):0,hi=p.col=='hi',q=mEff/50*Math.log(sl/(hi?3.5:9)),p0=hi?HP[c.id]-8*a:Math.max(1,c.phi-22*a),qT=(40-p.temp)*mEff/1000,phi=hi?p0-q-qT:p0+q+qT;
+  const rt=iso?tD+t0*(1+Math.exp((hi?p.b0-p0+qT:p0+qT-p.b0)/(6000/mEff))):hi?(p0>=p.b0?tD+t0*(1+.8*Math.exp(-(p0-p.b0)/6)):tD+t0+.5+Math.max(0,p.b0-phi)/sl):(p0<=p.b0?tD+t0*(1+.8*Math.exp(-(p.b0-p0)/6)):tD+t0+.5+Math.max(0,phi-p.b0)/sl);
+  const pm=pmz(c,p),r=(p.pol=='+'?c.rp:c.rn)/100,fl=c.fr[p.pol=='+'?'p':'n'];let g=0;
+  if(p.acq=='scan')g=pm>=p.lo&&pm<=p.hi?1:0;
+  else if(p.acq=='sim')g=p.sim.some(z=>Math.abs(z-pm)<.7)?3:0;
+  else if(p.acq=='pis')g=Number.isFinite(p.mrm[0])&&Math.abs(p.mrm[0]-pm)<.7?3*(1-Math.exp(-p.ce/22)):0;
+  else{const f=Number.isFinite(p.mrm[1])?fl.find(f=>Math.abs(f[0]-p.mrm[1])<.7):null;g=Number.isFinite(p.mrm[0])&&Math.abs(p.mrm[0]-pm)<.7&&f?4*Math.exp(-(((p.ce-f[1])/12)**2)):0}
+  const src=Math.exp(-(((p.cap-(p.pol=='+'?3:2.5))/1.5)**2))*Math.exp(-(((p.dT-280-400*F)/180)**2)),mat=rt<1.4*(t0+tD)?.45:1;
+  const mxFactor=p.mxOn?Math.min(mat,1-gs(phi,zones(p))):mat;
+  let h=70*(.3/F)**.35*sat*r*mxFactor*(p.pol=='+'?AFp:AFn)[p.add]*(.6+.8*phi/100)*src*(1-Math.min(.6,Math.max(0,(p.cone-30)/150)))*g;
+  if(ft=='dirty_source')h*=.32;if(ft=='na_contam'&&p.pol=='+')h*=.68;
+  const s=(iso?(rt-tD)/75:.035*Math.sqrt(9/sl)*(.3/F)**.3)*ov*tf*(ft=='clogged_frit'?1.25:1);
+  const tk=Math.max(!hi&&c.t=='b'&&pH>5&&p.add!='tfa'?2:1,ft=='clogged_frit'?1.5:1);
+  return{c,rt,phi,pm,r,g,mat,h,out:(!iso&&(hi?phi<p.b1:phi>p.b1))||rt>tEnd,s,tk}});
+ return{p,pk,t0,tD,tEnd,sl,sg,pH}}
+const ctb=(m,t)=>m.pk.map(k=>k.out||k.h<=0?0:k.h*Math.exp(-.5*((t-k.rt)/(k.s*(t<k.rt?1:k.tk)))**2));
+const tic=(m,t,i)=>{const ft=currentFault(),dip=ft=='air_bubble'&&Math.sin(t*7.8)>.62?.22:1,ns=(m.p.acq=='mrm'?.3:m.p.acq=='sim'?1.5:3)*(ft=='dirty_source'?2.6:1);return ctb(m,t).reduce((a,b)=>a+b,0)*dip+ns*(1+.4*(Math.sin(i*12.9898)*43758.5453%1))};
+const bpct=(m,t)=>{const p=m.p,u=t-m.tD-m.t0,v=p.b0+(u-.5)*m.sg;return u<=.5?p.b0:(m.sg>0?Math.min(p.b1,v):Math.max(p.b1,v))};
+const ar=k=>k.h*k.s*(1+k.tk)*1.2533;
+let run=null,raf=0,ZV=[0,0],dg=null,SP_SEL=null,FZ=[],JR=[],jN=0,fN=0,INIT0={};
+function tAxisMax(){return run?Math.max(run.m.tEnd,...FZ.map(f=>(f.arr.length-1)*.01)):0}
+function setDirty(){if(!run)return;$('go').classList.add('dirty');$('dirty').textContent='⚠ Réglages modifiés : cliquez sur « Lancer l’analyse ».'}
+function clearDirty(){$('go').classList.remove('dirty');$('dirty').textContent=''}
+function start(){cancelAnimationFrame(raf);ZV=[0,0];SP_SEL=null;const p=P(),m=model(p);run={m,t:0,t0:performance.now(),sel:null,done:false};run.ym=Math.max(20,1.25*Math.max(0,...m.pk.map(k=>k.h)));clearDirty();checks(p,m);drawCe();drawDiag();if($('jAuto').checked)addJournal();loop()}
+function loop(){run.t=Math.min(run.m.tEnd,(performance.now()-run.t0)/1000*(+$('spd').value)/60);run.done=run.t>=run.m.tEnd;draw();if(!run.done)raf=requestAnimationFrame(loop)}
+function fit(c){const r=devicePixelRatio||1,w=c.clientWidth,h=+(c.dataset.h||(c.dataset.h=c.getAttribute('height')));c.style.height=h+'px';c.width=w*r;c.height=h*r;const x=c.getContext('2d');x.scale(r,r);return[x,w,h]}
+function draw(){
+ const{m,t}=run,[x,W,H]=fit($('cv')),L=46,B=26,T=10,pw=W-L-8,ph=H-T-B,tMax=tAxisMax(),V1=Math.min(ZV[1]||tMax,tMax),V0=ZV[0]<V1-.05?ZV[0]:0,X=v=>L+(v-V0)/(V1-V0)*pw;
+ let YM=run.ym;if($('zy').checked){let mx=20;for(let v=V0;v<=Math.min(V1,t);v+=.02)mx=Math.max(mx,tic(m,v,Math.round(v*100)));FZ.forEach(f=>{for(let i=Math.max(0,Math.floor(V0/.01));i<f.arr.length&&i*.01<=V1;i+=2)mx=Math.max(mx,f.arr[i])});YM=1.15*mx}
+ const Y=v=>T+ph-Math.min(v,YM)/YM*ph;
+ x.font='12px "JetBrains Mono",monospace';x.fillStyle='#94a3b8';x.strokeStyle='#1e293b';
+ const sp0=V1-V0,st=sp0>16?2:sp0>8?1:sp0>4?.5:sp0>2?.25:.1;for(let v=Math.ceil(V0/st)*st;v<=V1+1e-9;v+=st){x.beginPath();x.moveTo(X(v),T);x.lineTo(X(v),T+ph);x.stroke();x.fillText(+v.toFixed(2),X(v)-8,H-8)}
+ x.fillText('min',W-30,H-8);x.save();x.translate(12,T+ph/2+34);x.rotate(-Math.PI/2);x.fillText('Intensité relative',0,0);x.restore();
+ x.beginPath();x.moveTo(L,T);x.lineTo(L,T+ph);x.lineTo(L+pw,T+ph);x.stroke();
+ x.save();x.beginPath();x.rect(L,T-2,pw,ph+4);x.clip();
+ x.setLineDash([4,4]);x.strokeStyle='#64748b';x.beginPath();for(let v=0;v<=t;v+=.05){const y=T+ph-bpct(m,v)/100*ph*.9-ph*.04;v?x.lineTo(X(v),y):x.moveTo(X(v),y)}x.stroke();x.setLineDash([]);
+ if($('supc').checked){x.fillStyle='rgba(245,158,11,.20)';x.strokeStyle='#f59e0b';x.lineWidth=1;x.beginPath();x.moveTo(X(0),T+ph);for(let v=0;v<=t;v+=.05)x.lineTo(X(v),T+ph-supT(m,v)*ph*.9);x.lineTo(X(Math.min(t,V1)),T+ph);x.closePath();x.fill();x.stroke();x.fillStyle='#f59e0b';x.font='12px "Source Sans 3",sans-serif';x.fillText('Suppression d’ions (matrice)',L+8,T+14)}
+ FZ.forEach(f=>{x.save();x.strokeStyle=f.color;x.globalAlpha=.85;x.lineWidth=1.3;x.beginPath();let on=false;for(let i=Math.max(0,Math.floor(V0/.01));i<f.arr.length&&i*.01<=V1;i++){const xx=X(i*.01),yy=Y(f.arr[i]);on?x.lineTo(xx,yy):(x.moveTo(xx,yy),on=true)}x.stroke();x.restore()});
+ x.strokeStyle='#6fd3c4';x.lineWidth=1.7;x.beginPath();let last=0;for(let i=0,v=0;v<=t;i++,v=i*.01){last=tic(m,v,i);i?x.lineTo(X(v),Y(last)):x.moveTo(X(v),Y(last))}x.stroke();
+ x.fillStyle='#6fd3c4';x.font='12px "Source Sans 3",sans-serif';
+ const labs=m.pk.filter(k=>!k.out&&k.h>YM*.06&&k.rt<=t&&k.rt>=V0&&k.rt<=V1).sort((a,b)=>a.rt-b.rt),placed=[];
+ labs.forEach(k=>{const txt=k.c.n.split(' ')[0]+' '+k.rt.toFixed(2),wd=x.measureText(txt).width,lx=Math.max(L+2,Math.min(X(k.rt)-18,W-wd-8));let yy=Math.max(T+12,Y(k.h)-6),n=0;while(n++<10&&yy>T+12&&placed.some(q=>lx<q.x+q.w+4&&q.x<lx+wd+4&&Math.abs(q.y-yy)<13))yy-=13;yy=Math.max(T+12,yy);placed.push({x:lx,y:yy,w:wd});x.fillText(txt,lx,yy)});
+ if(run.sel!=null){x.strokeStyle='#e2e8f0';x.beginPath();x.moveTo(X(run.sel),T);x.lineTo(X(run.sel),T+ph);x.stroke()}x.restore();
+ if(FZ.length){x.font='11px "Source Sans 3",sans-serif';const leg=[...FZ.map(f=>[f.color,f.label]),['#6fd3c4','Essai en cours']];leg.forEach((l,i)=>{x.fillStyle=l[0];const tx='━ '+l[1],wd=x.measureText(tx).width;x.fillText(tx,W-wd-10,T+12+i*14)})}
+ const curP=pAt(m.p,bpct(m,t),t);
+ $('rt').textContent=t.toFixed(2).replace('.',',');$('rb').textContent=Math.round(bpct(m,t))+' %';$('rp').textContent=Math.round(curP);$('rs').textContent=Math.round(last);
+ $('zreset').style.display=ZV[1]?'':'none';stages(m,t,last);spectrum();table(m,t)}
+const CAP=['Pompes : le gradient eau/acétonitrile est formé et envoyé vers l’injecteur.','Injection : l’échantillon est introduit dans la phase mobile (volume de l’ordre du µL).','Colonne C18 : séparation selon l’hydrophobie ; les composés polaires sortent d’abord, le gradient augmente la force éluante.','Un composé sort de la colonne : nébulisation, désolvatation et ionisation ESI, puis analyse de masse.','Analyse terminée. Cliquez sur le chromatogramme pour lire le spectre d’un pic.'];
+const CQ={scan:'ESI → Q1 balaie toute la gamme m/z ; Q2 et Q3 transmettent ; le détecteur enregistre le spectre.',sim:'ESI → Q1 filtre uniquement les m/z choisis ; Q2 et Q3 transmettent ; seuls ces ions sont comptés (SIM).',pis:'ESI → Q1 isole le précurseur, Q2 le fragmente (CID), Q3 balaie les fragments produits (MS/MS).',mrm:'ESI → Q1 isole le précurseur, Q2 le fragmente (CID), Q3 ne laisse passer qu’un fragment : transition MRM.'};
+function stages(m,t,sig){const a=m.p.acq;let on=[],c=2;
+ if(run.done)c=4;else if(t<.1){on=[0,1];c=1}else if(sig>8){on=[3,4,5,6,7];c=3}else{on=[2];c=2}
+ $('pipe').classList.toggle('running',!run.done);
+ for(let i=0;i<8;i++)$('s'+i).classList.toggle('on',on.includes(i));
+ $('s5').classList.toggle('cid-on',a=='pis'||a=='mrm');
+ const R={scan:['balaye m/z','transmet','transmet'],sim:['m/z fixés','transmet','transmet'],pis:['précurseur','CID '+m.p.ce+' eV','balaye frag.'],mrm:['précurseur','CID '+m.p.ce+' eV','frag. fixé']}[a]||['','',''];
+ $('s4sub').textContent=R[0];$('s5sub').textContent=R[1];$('s6sub').textContent=R[2];
+ $('cap').textContent=c==3?CQ[a]:(c==2&&m.p.col=='hi')?'Colonne HILIC : les composés polaires sont retenus dans une couche d’eau adsorbée ; l’eau est le solvant fort.':CAP[c]}
+let SP=null;
+function spectrum(){const[x,W,H]=fit($('sp')),m=run.m,p=m.p,ts=run.sel!=null?run.sel:(run.done?null:run.t),ft=currentFault();SP=null;
+ x.fillStyle='#c9d6d3';x.font='13px "Source Sans 3",sans-serif';
+ const m0=Number.isFinite(p.mrm[0])?p.mrm[0]:'?',m1=Number.isFinite(p.mrm[1])?p.mrm[1]:'?';
+ $('sph').textContent=p.acq=='mrm'?'Signal MRM : transition '+m0+' → '+m1+' (CE '+p.ce+' eV)':p.acq=='pis'?'Spectre d’ions produits (précurseur '+m0+', CE '+p.ce+' eV)':'Spectre de masse (ESI'+p.pol.replace('-','−')+(p.acq=='sim'?', SIM':'')+')';
+ if(ts==null){x.fillText('Cliquez sur le chromatogramme pour choisir un temps.',12,24);return}
+ const ct=ctb(m,ts),tot=ct.reduce((a,b)=>a+b,0);if(tot<4){x.fillText('Ligne de base : aucun composé à ce temps.',12,24);return}
+ const io={},add=(z,i,lab)=>{const k=z.toFixed(2);io[k]?io[k].i+=i:io[k]={z,i,lab}},pos=p.pol=='+',pf=1-Math.min(.6,Math.max(0,(p.cone-30)/150)),naAmp=ft=='na_contam'?260:12;
+ m.pk.forEach((k,j)=>{if(ct[j]<=0)return;const w=ct[j]/tot,c=k.c,fl=c.fr[pos?'p':'n'];
+  if(p.acq=='pis'){if(Number.isFinite(p.mrm[0])&&Math.abs(p.mrm[0]-k.pm)<.7){add(k.pm,100*Math.exp(-p.ce/22)*w,'précurseur isolé par Q1 '+(c.id=='brd'?'[M+3H]³⁺':pos?'[M+H]⁺':'[M−H]⁻'));fl.forEach(f=>add(f[0],100*Math.exp(-(((p.ce-f[1])/12)**2))*w,f[2]))}return}
+  if(p.acq=='mrm'){if(Number.isFinite(p.mrm[0])&&Number.isFinite(p.mrm[1])&&Math.abs(p.mrm[0]-k.pm)<.7){fl.filter(f=>Math.abs(f[0]-p.mrm[1])<.7).forEach(f=>add(f[0],100*Math.exp(-(((p.ce-f[1])/12)**2))*w,'fragment laissé passer par Q3 : '+f[2]))}return}
+  if(c.id=='brd'&&pos){
+   const z3=(c.M+3*1.00728)/3,z2=(c.M+2*1.00728)/2;
+   add(z3,100*pf*w,'[M+3H]³⁺ (z=3, Δ¹³C = 0,33 Da)');add(z3+1.00335/3,55*w,'isotope ¹³C de [M+3H]³⁺ (+0,33 Da)');
+   add(z2,68*pf*w,'[M+2H]²⁺ (z=2, Δ¹³C = 0,50 Da)');add(z2+1.00335/2,37*w,'isotope ¹³C de [M+2H]²⁺ (+0,50 Da)');
+   add(z2+(22.9898-1.00728)/2,(ft=='na_contam'?140:12)*w,'adduit [M+Na+H]²⁺');return;
+  }
+  add(k.pm,100*pf*w,pos?'[M+H]⁺':'[M−H]⁻');add(k.pm+1.00335,c.c*1.1*w,'isotope ¹³C (M+1)');if(c.id=='dia')add(k.pm+1.997,32*w,'isotope ³⁷Cl (M+2)');
+  if(pos){add(k.pm+21.982,naAmp*w,'adduit [M+Na]⁺');if(p.add=='nh4')add(k.pm+17.0265,30*w,'adduit [M+NH₄]⁺')}else if(p.add=='af'||p.add=='nh4')add(c.M+44.9982,22*w,'adduit [M+HCOO]⁻');
+  if(fl[0])add(fl[0][0],70*Math.min(1,Math.max(0,(p.cone-30)/70))*w,'fragment en source : '+fl[0][2])});
+ const arr=Object.values(io).filter(o=>o.i>1&&(p.acq=='mrm'||p.acq=='pis'||(p.acq=='sim'?p.sim.some(z=>Math.abs(z-o.z)<.7):o.z>=p.lo&&o.z<=p.hi)));
+ if(!arr.length){x.fillText('Aucun ion dans la fenêtre d’acquisition.',12,24);return}
+ const mx=Math.max(...arr.map(o=>o.i)),a=Math.min(...arr.map(o=>o.z))-10,b=Math.max(...arr.map(o=>o.z))+10,L=10,Bm=22,T=16,pw=W-L-10,ph=H-T-Bm,X=z=>L+(z-a)/(b-a)*pw;
+ x.strokeStyle='#243347';x.beginPath();x.moveTo(L,T+ph);x.lineTo(L+pw,T+ph);x.stroke();x.font='11px "JetBrains Mono",monospace';
+ arr.forEach(o=>{const hh=o.i/mx*ph,sel=SP_SEL!=null&&Math.abs(o.z-SP_SEL)<0.01;x.strokeStyle=x.fillStyle=sel?'#fff':'#f2a93b';x.lineWidth=2;x.beginPath();x.moveTo(X(o.z),T+ph);x.lineTo(X(o.z),T+ph-hh);x.stroke();if(o.i/mx>.25)x.fillText(o.z.toFixed(2),X(o.z)-15,T+ph-hh-3)});
+ x.fillStyle='#94a3b8';x.fillText(Math.round(a),L,H-6);x.fillText(Math.round(b),W-34,H-6);SP={a,b,L,pw,arr}}
+$('sp').addEventListener('pointerdown',e=>{if(!SP)return;const r=$('sp').getBoundingClientRect(),z=SP.a+((e.clientX-r.left)-SP.L)/SP.pw*(SP.b-SP.a),o=SP.arr.reduce((u,v)=>Math.abs(v.z-z)<Math.abs(u.z-z)?v:u);
+ if(Math.abs(o.z-z)>(SP.b-SP.a)*.04)return;SP_SEL=o.z;$('frag').textContent='m/z '+o.z.toFixed(2)+' : '+o.lab;spectrum()});
+function table(m,t){const pk=m.pk.filter(k=>!k.out&&k.h>1&&k.rt<=t).sort((a,b)=>a.rt-b.rt),A=pk.reduce((a,k)=>a+ar(k),0),w=k=>2*k.s*(1+k.tk);
+ $('tb').innerHTML=pk.map((k,i)=>{const q=pk[i-1],rs=q?2*(k.rt-q.rt)/(w(k)+w(q)):0;
+  return`<tr><td>${k.c.n}</td><td>${k.rt.toFixed(2)}</td><td>${Math.max(0,(k.rt-m.tD-m.t0)/m.t0).toFixed(1)}</td><td>${A>0?(100*ar(k)/A).toFixed(1):'—'}</td><td style="${q&&rs<1.5?'color:var(--warn)':''}">${q?rs.toFixed(1):'—'}</td></tr>`}).join('')}
+
+/* ===== v17 : courbe d'optimisation CE (MS/MS) ===== */
+$('ceComp').innerHTML=D.map(c=>`<option value="${c.id}">${c.n}</option>`).join('');$('ceComp').value='caf';
+function drawCe(){
+ const cv=$('ceCv');if(!cv)return;const[x,W,H]=fit(cv),p=P(),id=$('ceComp').value||'caf',c=D.find(q=>q.id==id)||D[2],fl=c.fr[p.pol=='+'?'p':'n'];
+ const mrmFrag=Number.isFinite(p.mrm[1])?fl.find(f=>Math.abs(f[0]-p.mrm[1])<.7):null;
+ const scaleFrag=p.acq=='mrm'?4:(p.acq=='pis'?3:1),yMax=p.acq=='mrm'?4.2:(p.acq=='pis'?3.2:1.05);
+ x.clearRect(0,0,W,H);const L=38,B=24,T=14,R=10,pw=W-L-R,ph=H-T-B,X=ce=>L+(ce-5)/55*pw,Y=v=>T+ph-Math.min(v,yMax)/yMax*ph;
+ x.strokeStyle='#243347';x.lineWidth=1;for(let k=0;k<=4;k++){const v=yMax*k/4;x.beginPath();x.moveTo(L,Y(v));x.lineTo(L+pw,Y(v));x.stroke()}
+ x.font='10px "JetBrains Mono",monospace';x.fillStyle='#94a3b8';[5,15,25,35,45,60].forEach(ce=>x.fillText(ce,X(ce)-6,H-6));x.fillText('eV',W-20,H-6);x.fillText(yMax.toFixed(1),4,Y(yMax)+3);x.fillText('0',20,Y(0)+3);
+ if(p.acq!='mrm'){const preScale=p.acq=='pis'?3:1;x.save();x.setLineDash([4,3]);x.strokeStyle='#94a3b8';x.lineWidth=1.4;x.beginPath();for(let ce=5;ce<=60;ce+=1){const y=Y(preScale*Math.exp(-ce/22));ce==5?x.moveTo(X(ce),y):x.lineTo(X(ce),y)}x.stroke();x.restore()}
+ const pal=['#6fd3c4','#f59e0b','#c084fc'];
+ fl.forEach((f,i)=>{const activeMrm=p.acq=='mrm'&&mrmFrag&&Math.abs(f[0]-mrmFrag[0])<.7;x.strokeStyle=x.fillStyle=pal[i%3];x.globalAlpha=(p.acq=='mrm'&&!activeMrm)?.25:1;x.lineWidth=activeMrm?2.4:1.7;x.beginPath();for(let ce=5;ce<=60;ce+=1){const y=Y(scaleFrag*Math.exp(-(((ce-f[1])/12)**2)));ce==5?x.moveTo(X(ce),y):x.lineTo(X(ce),y)}x.stroke();x.font='600 10px "JetBrains Mono",monospace';x.fillText('m/z '+f[0].toFixed(1),Math.min(W-60,Math.max(L+2,X(f[1])-20)),T+10+i*12)});
+ x.globalAlpha=1;
+ x.strokeStyle='#fff';x.setLineDash([2,2]);x.beginPath();x.moveTo(X(p.ce),T);x.lineTo(X(p.ce),T+ph);x.stroke();x.setLineDash([]);
+ x.fillStyle='#fff';x.font='600 10px "JetBrains Mono",monospace';x.fillText('CE='+p.ce+' eV',Math.min(W-56,Math.max(L,X(p.ce)-22)),H-28);
+ if($('ceVal')){const mrmInfo=p.acq=='mrm'?(mrmFrag?` · transition active ${mrmFrag[0].toFixed(2)} (opt. ${mrmFrag[1]} eV)`:' · fragment MRM non listé pour cet analyte'):'';$('ceVal').textContent=`CE active : ${p.ce} eV (${p.acq.toUpperCase()})${mrmInfo}`}
+ $('ceNote').textContent=fl.length?`${c.n} (ESI${p.pol.replace('-','−')}) : pointillés = précurseur survivant (${pmz(c,p).toFixed(2)}). Cliquez pour régler CE.`:`Aucun fragment listé pour ${c.n} en ESI${p.pol.replace('-','−')}.`;
+}
+$('ceCv').addEventListener('pointerdown',e=>{const r=$('ceCv').getBoundingClientRect(),ce=Math.round(Math.min(60,Math.max(5,5+(e.clientX-r.left-36)/(r.width-46)*55)));$('ce').value=ce;drawCe();checks(P());setDirty()});
+$('ceComp').addEventListener('change',drawCe);
+
+/* ===== v17 : diagnostic de pannes LC-MS & courbe P(t) ===== */
+function drawDiag(){
+ const cv=$('diagCv');if(!cv)return;const[x,W,H]=fit(cv),p=P(),tEnd=0.5+p.tg+p.th+0.1/p.flow+0.225/p.flow,L=40,B=22,T=12,R=10,pw=W-L-R,ph=H-T-B;
+ x.clearRect(0,0,W,H);const pts=[];let pHi=1000;
+ for(let i=0;i<=120;i++){const t=i/120*tEnd,u=t-0.325/p.flow,sg=(p.b1-p.b0)/p.tg,pct=u<=.5?p.b0:(sg>0?Math.min(p.b1,p.b0+(u-.5)*sg):Math.max(p.b1,p.b0+(u-.5)*sg)),pv=pAt(p,pct,t);pts.push([t,pv]);pHi=Math.max(pHi,pv*1.12)}
+ const X=t=>L+t/tEnd*pw,Y=v=>T+ph-Math.min(v,pHi)/pHi*ph;
+ x.strokeStyle='#243347';x.lineWidth=1;x.beginPath();x.moveTo(L,T+ph);x.lineTo(L+pw,T+ph);x.stroke();
+ x.setLineDash([4,3]);x.strokeStyle='#ef4444';x.beginPath();x.moveTo(L,Y(1000));x.lineTo(L+pw,Y(1000));x.stroke();x.setLineDash([]);
+ x.fillStyle='#ef4444';x.font='10px "JetBrains Mono",monospace';x.fillText('1000 bar (limite UHPLC)',L+4,Math.max(T+9,Y(1000)-3));
+ x.strokeStyle='#7dd3fc';x.lineWidth=1.8;x.beginPath();pts.forEach(([t,v],i)=>i?x.lineTo(X(t),Y(v)):x.moveTo(X(t),Y(v)));x.stroke();
+ x.fillStyle='#94a3b8';x.fillText('0',L-10,H-5);x.fillText(tEnd.toFixed(1)+' min',W-48,H-5);x.fillText('P(bar)',2,T+8);
+ const f=currentFault(),note=HIDDEN_FAULT?'Panne cachée active : inspectez P(t), le chromatogramme et le spectre ESI.':({none:'Profil P(t) nominal.',clogged_frit:'⚠ Surpression (+380 bar) et pics élargis/traînants.',air_bubble:'⚠ Pression oscillante et chutes brutales du signal.',na_contam:'⚠ Adduit [M+Na]⁺ très dominant en ESI+ (contamination sodique).',dirty_source:'⚠ Signal global divisé par ~3 et bruit de fond relevé.'})[f];
+ $('diagNote').textContent=note;
+}
+$('faultMode').addEventListener('change',()=>{HIDDEN_FAULT=null;$('faultQuiz').style.display='none';drawDiag();start()});
+$('faultRand').addEventListener('click',()=>{const pool=['clogged_frit','air_bubble','na_contam','dirty_source'];HIDDEN_FAULT=pool[Math.floor(Math.random()*pool.length)];$('faultQuiz').style.display='block';$('faultGuess').value='';$('faultFb').textContent='';drawDiag();start()});
+$('faultCheck').addEventListener('click',()=>{if(!HIDDEN_FAULT)return;const ok=$('faultGuess').value===HIDDEN_FAULT;$('faultFb').innerHTML=ok?'<span class="badge-ok">✓ Exact ! Panne identifiée.</span>':'<span class="badge-err">✗ Non : observez P(t), le ratio [M+Na]⁺ / [M+H]⁺ et l’intensité globale.</span>'});
+
+function checks(p,mm=null){const m=mm||model(p),w=[],pb=pmax(p),ft=currentFault();
+ $('colt').textContent=p.col=='hi'?'HILIC amide, 100 × 2,1 mm, 1,7 µm · A : eau + tampon · B : ACN':'C18, 100 × 2,1 mm, 1,8 µm · A : eau · B : ACN';
+ $('s2sub').textContent=p.col=='hi'?'HILIC':'C18';$('s3sub').textContent='ESI'+p.pol.replace('-','−');
+ $('pH').textContent='pH ≈ '+PH[p.add].toString().replace('.',',')+' · t₀ ≈ '+m.t0.toFixed(2).replace('.',',')+' min · tD ≈ '+m.tD.toFixed(2).replace('.',',')+' min · Pmax ≈ '+Math.round(pb)+' bar · cycle ≈ '+(m.tEnd+p.teq).toFixed(1).replace('.',',')+' min';
+ const pol=p.pol=='+'?'ESI+':'ESI−';
+ m.pk.forEach(k=>{const n=k.c.n;
+  if(k.out)w.push(`${n} : non élué avec ce gradient (${p.col=='hi'?'diminuez':'augmentez'} le %B final).`);
+  else if(k.r<.2)w.push(`${n} : réponse très faible en ${pol} ; essayez l’autre polarité.`);
+  else if(k.g==0)w.push(`${n} : non détecté par l’acquisition choisie (m/z ${k.pm.toFixed(2)} hors plage, SIM ou MRM absents).`);
+  if(!k.out&&k.mat<1)w.push(`${n} : élue au volume mort, suppression d’ions par les sels et la matrice.`);
+  if(!k.out&&k.tk>1&&ft!='clogged_frit')w.push(`${n} : pic traînant (base ionisée en interaction avec les silanols résiduels à pH moyen).`)});
+ if(p.col=='hi'){if(p.b0<80)w.push('HILIC : démarrez à forte teneur en acétonitrile (≥ 80 %).');if(p.b1>p.b0)w.push('Gradient croissant en HILIC : la force éluante diminue.');if(p.add=='af'||p.add=='tfa')w.push('HILIC : un tampon salin (formiate d’ammonium) améliore la forme des pics.')}else if(p.b1<p.b0)w.push('Gradient décroissant en C18 : la force éluante diminue.');
+ if(p.add=='tfa')w.push('TFA : forte suppression du signal ESI (surtout en ESI−). Préférez l’acide formique.');
+ if(p.add=='af'&&p.pol=='-')w.push('Acide formique en ESI− : déprotonation défavorisée, sensibilité réduite.');
+ if(p.col=='rp'&&p.b0<5)w.push('Moins de 5 % d’ACN au départ : risque de démouillage de la phase C18.');
+ if(p.col=='hi'&&p.b0>95)w.push('HILIC : moins de 5 % d’eau au départ : rétention instable.');
+ if(PH[p.add]>8)w.push('pH 10 : une silice C18 standard se dégrade ; utilisez une colonne hybride.');
+ if(Math.abs(p.b1-p.b0)/p.tg>20)w.push('Gradient très raide : risque de coélutions.');
+ if(Math.abs(p.cap-(p.pol=='+'?3:2.5))>1.5)w.push('Tension de capillaire éloignée de l’optimum (≈ 3 kV).');
+ if(p.dT<250)w.push('T désolvatation faible : désolvatation incomplète.');if(p.dT>500)w.push('T désolvatation élevée : risque de dégradation thermique.');
+ if(p.cone>60)w.push('Tension de cône élevée : fragmentation en source.');
+ {const n=p.col=='hi'?10:5,r=n*m.t0;if(p.teq<r)w.push('Rééquilibration insuffisante (< '+n+' Vcol, ≈ '+r.toFixed(1).replace('.',',')+' min).')}
+ if(p.mxOn)w.push('Échantillon injecté en matrice ('+(p.mx=='ur'?'urine':'plasma')+') : comparez avec le solvant pur.');
+ if(pb>1000)w.push('Pression ≈ '+Math.round(pb)+' bar (> 1000 bar, arrêt UHPLC).');else if(pb>800)w.push('Pression élevée (≈ '+Math.round(pb)+' bar).');
+ if(p.temp>60)w.push('Température > 60 °C : vieillissement accéléré de la colonne.');
+ {const e=m.pk.filter(k=>!k.out).map(k=>k.rt);if(p.el=='iso'&&e.length>1&&Math.max(...e)/Math.min(...e)>4)w.push('Isocratique : élution générale défavorable, passez en gradient.')}
+ const fm=p.conc*p.vinj/500;if(fm>5)w.push('Surcharge : concentration × volume trop élevés.');if(fm<.05)w.push('Quantité injectée très faible.');if(p.vinj>8)w.push('Volume injecté élevé : élargissement des pics.');
+ if(Math.abs(p.dT-280-400*p.flow)>150)w.push('T désolvatation éloignée de l’optimum pour ce débit (≈ '+Math.round(280+400*p.flow)+' °C).');
+ if(p.lo>=p.hi)w.push('Plage m/z invalide (min ≥ max).');
+ if(p.acq=='mrm'&&!(p.mrm[0]>0&&p.mrm[1]>0))w.push('Transition MRM invalide (attendu : précurseur>fragment, ex. 195.09>138.07).');else if(p.acq=='pis'&&!(p.mrm[0]>0))w.push('Précurseur PIS invalide (ex. 195.09 ou 195.09>138.07).');
+ $('warn').innerHTML=w.length?w.map(x=>`<p>⚠ ${x}</p>`).join(''):'<p class="ok">Paramètres cohérents pour ce mélange.</p>';
+ if(!run)$('rp').textContent=Math.round(pb);drawCe();drawDiag()}
+
+function fnum(x,d=2){return Number(x).toFixed(d).replace('.',',')}
+function resOf(m){const pk=m.pk.filter(k=>!k.out&&k.h>1).sort((a,b)=>a.rt-b.rt),w=k=>2*k.s*(1+k.tk);let rsMin=null,pair='—';for(let i=1;i<pk.length;i++){const r=2*(pk[i].rt-pk[i-1].rt)/(w(pk[i])+w(pk[i-1]));if(rsMin===null||r<rsMin){rsMin=r;pair=pk[i-1].c.n+' / '+pk[i].c.n}}return{pk,nSel:D.filter(c=>m.p.sel[c.id]).length,rsMin,pair}}
+function addJournal(){if(!run){$('jMsg').textContent='Lancez d’abord une analyse.';return}const m=run.m,p=m.p,r=resOf(m);JR.push({id:'L'+(++jN),t:new Date(),col:p.col=='hi'?'HILIC':'C18',add:ADD_LAB[p.add]+' (pH '+PH[p.add]+')',det:'ESI'+p.pol.replace('-','−')+' / '+p.acq.toUpperCase()+(p.mxOn?' · '+p.mx:''),grad:p.el=='iso'?'iso '+p.b0+' %B':p.b0+'→'+p.b1+' %B / '+p.tg+'+'+p.th+' min',ft:p.flow+' mL/min · '+p.temp+' °C',t0:m.t0,pb:pmax(p),np:r.pk.length,ns:r.nSel,rs:r.rsMin,pair:r.pair});if(JR.length>60)JR.shift();renderJournal();$('jMsg').textContent=`Essai ${JR[JR.length-1].id} ajouté.`}
+function renderJournal(){$('jB').innerHTML=JR.map(e=>`<tr><td><b>${e.id}</b></td><td>${e.col}</td><td>${e.add}</td><td>${e.det}</td><td>${e.grad}</td><td>${e.ft}</td><td>${fnum(e.t0)}</td><td>${Math.round(e.pb)}</td><td>${e.np}/${e.ns}</td><td>${e.rs===null?'—':fnum(e.rs)}<br><small>${e.pair}</small></td></tr>`).join('')||'<tr><td colspan="10">Aucun essai enregistré.</td></tr>'}
+function jLine(e){return `${e.id} · ${e.col} · ${e.add} · ${e.det} · ${e.grad} · ${e.ft} · Rs min ${e.rs===null?'—':fnum(e.rs)} (${e.pair})`}
+function journalLines(){if(!JR.length)return[];return['Journal des essais : '+JR.length+' essai(s)'].concat(JR.slice(-10).map(e=>'  '+jLine(e)))}
+function journalCsv(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"',h=['Essai','Date','Colonne','Additif/pH','Detection','Gradient','Debit et T','t0 (min)','Pmax (bar)','Pics','Selection','Rs min','Couple critique'];return[h.map(q).join(';')].concat(JR.map(e=>[q(e.id),q(e.t.toLocaleString('fr-FR')),q(e.col),q(e.add),q(e.det),q(e.grad),q(e.ft),fnum(e.t0),Math.round(e.pb),e.np,e.ns,e.rs===null?'':fnum(e.rs),q(e.pair)].join(';'))).join('\r\n')}
+function freezeRun(){if(!run){$('jMsg').textContent='Lancez d’abord une analyse.';return}const m=run.m,n=Math.floor(m.tEnd/.01)+1,arr=new Float32Array(n);for(let i=0;i<n;i++)arr[i]=tic(m,i*.01,i);const p=m.p;FZ.push({arr,label:`F${++fN} · ${p.col=='hi'?'HILIC':'C18'}, ${ADD_LAB[p.add]}, ESI${p.pol.replace('-','−')}${p.mxOn?' (matr.)':''}`});if(FZ.length>3)FZ.shift();const cols=['#60a5fa','#c084fc','#a3e635'];FZ.forEach((f,i)=>f.color=cols[i%3]);$('jMsg').textContent=`Chromatogramme figé (${FZ.length}/3).`;draw()}
+$('jAdd').onclick=addJournal;$('jFreeze').onclick=freezeRun;$('jUnfreeze').onclick=()=>{FZ=[];$('jMsg').textContent='Superpositions effacées.';run&&draw()};
+$('jClr').onclick=()=>{JR=[];jN=0;renderJournal();$('jMsg').textContent='Journal effacé.'};
+$('jCsv').onclick=()=>{if(!JR.length){$('jMsg').textContent='Journal vide.';return}const blob=new Blob(['\ufeff'+journalCsv()],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='journal_essais_lcms_v17.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('jCopy').onclick=async()=>{const t=JR.map(jLine).join('\n');if(!t){$('jMsg').textContent='Journal vide.';return}try{await navigator.clipboard.writeText(t);$('jMsg').textContent='Journal copié.'}catch(_){$('jMsg').textContent='Copie impossible.'}};
+
+const cvx=px=>{const r=$('cv').getBoundingClientRect(),tm=tAxisMax(),V1=Math.min(ZV[1]||tm,tm),V0=ZV[0]<V1-.05?ZV[0]:0;return V0+(px-r.left-46)/(r.width-54)*(V1-V0)};
+$('cv').addEventListener('pointerdown',e=>{if(run){dg={x:e.clientX,v:cvx(e.clientX)};$('cv').setPointerCapture(e.pointerId)}});
+$('cv').addEventListener('pointerup',e=>{if(!run||!dg)return;const d=Math.abs(e.clientX-dg.x),a=dg.v,b=cvx(e.clientX);dg=null;if(d>8){const tm=tAxisMax(),n0=Math.max(0,Math.min(a,b)),n1=Math.min(tm,Math.max(a,b));if(n1-n0>.2){ZV=[n0,n1];draw()}}else if(a>=0&&a<=run.t){run.sel=a;draw()}});
+$('go').onclick=start;['add','pol','acq','sim','mrm'].forEach(k=>$(k).onchange=start);
+$('col').onchange=()=>{const h=$('col').value=='hi';$('b0').value=h?95:5;$('b1').value=h?60:95;$('add').value=h?'nh4':'af';$('teq').value=h?8:4;start()};
+$('c1').addEventListener('input',()=>{checks(P());setDirty()});$('c2').addEventListener('input',()=>{checks(P());setDirty()});
+['c1','c2'].forEach(i=>$(i).addEventListener('change',e=>{const s=[...S1,...S2].find(s=>s[0]==e.target.id);if(s){e.target.value=cl(s,parseFloat(e.target.value));checks(P());setDirty()}}));
+$('cmp').addEventListener('change',()=>{checks(P());setDirty()});
+const setP=o=>{Object.entries(o).forEach(([k,v])=>$(k).value=v);start()},only=ids=>D.forEach(c=>$('c_'+c.id).checked=ids.includes(c.id)),CORE=D.filter(c=>!c.opt).map(c=>c.id);
+$('p1').onclick=()=>{only(CORE);$('mxOn').checked=false;setP({col:'rp',add:'af',pol:'+',acq:'scan',b0:5,b1:95,tg:10,th:2,flow:.3,teq:4,temp:40,el:'gr',conc:100,vinj:5,cap:3,dT:400,cone:30,lo:80,hi:400,ce:22,sim:'152.07, 195.09',mrm:'195.09>138.07'})};
+$('p2').onclick=()=>{only(['par','asa','ibu']);$('mxOn').checked=false;setP({col:'rp',add:'nh4',pol:'-',acq:'scan',el:'gr',b0:5,b1:95,tg:10,th:2,flow:.3,teq:4,temp:40,conc:100,vinj:5})};
+$('p3').onclick=()=>{only(CORE);$('mxOn').checked=false;setP({col:'rp',el:'gr',b0:5,b1:95,tg:10,th:2,flow:.3,teq:4,temp:40,add:'tfa',pol:'+',acq:'scan',conc:100,vinj:5})};
+$('p4').onclick=()=>{only(['par','caf']);$('mxOn').checked=false;setP({col:'rp',el:'gr',b0:5,b1:95,tg:10,th:2,flow:.3,teq:4,temp:40,add:'af',pol:'+',acq:'mrm',mrm:'195.09>138.07',ce:22,conc:100,vinj:5})};
+$('p5').onclick=()=>{only(CORE);$('mxOn').checked=false;setP({col:'hi',el:'gr',teq:8,b0:95,b1:60,tg:10,th:2,flow:.3,temp:40,add:'nh4',pol:'+',acq:'scan',conc:100,vinj:5,cap:3,dT:400,cone:30,lo:80,hi:400,ce:22})};
+$('p6').onclick=()=>{only(['caf','brd']);$('mxOn').checked=false;$('ceComp').value='brd';setP({col:'rp',el:'gr',add:'af',pol:'+',acq:'scan',b0:5,b1:95,tg:10,th:2,flow:.3,teq:4,temp:40,lo:80,hi:600,ce:32,conc:100,vinj:5,cap:3,dT:400,cone:30})};
+const RESET_IDS=['col','add','el','pol','acq','sim','mrm','mxOn',...S1.map(s=>s[0]),...S2.map(s=>s[0]),...D.map(c=>'c_'+c.id)];
+RESET_IDS.forEach(id=>{const e=$(id);if(e)INIT0[id]=e.type==='checkbox'?e.checked:e.value});
+$('rst').onclick=()=>{HIDDEN_FAULT=null;$('faultMode').value='none';$('faultQuiz').style.display='none';RESET_IDS.forEach(id=>{const e=$(id);if(!e)return;if(e.type==='checkbox')e.checked=INIT0[id];else e.value=INIT0[id]});ZV=[0,0];start()};
+$('themeBtn').onclick=()=>{const r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark'};
+
+const stdP=()=>{const p={b0:5,b1:95,tg:10,th:2,flow:.3,teq:4,temp:40,el:'gr',conc:100,vinj:5,cap:3,dT:400,cone:30,lo:80,hi:400,ce:22,add:'af',pol:'+',acq:'scan',sim:[152.07,195.09],mrm:[195.09,138.07],col:'rp',mx:'pl',mxOn:false,sel:{}};D.forEach(c=>p.sel[c.id]=!c.opt);return p};
+const stdH=()=>{const p=stdP();p.col='hi';p.b0=95;p.b1=60;p.add='nh4';p.teq=8;return p};
+const gk=(p,id)=>model(p).pk.find(k=>k.c.id==id);
+const EX=[
+[`Mélange standard (ESI+, acide formique). Dans quel ordre éluent les sept composés et pourquoi ?`,()=>nom(()=>`Ordre : ${model(stdP()).pk.slice().sort((a,b)=>a.rt-b.rt).map(k=>`${k.c.n} (${k.rt.toFixed(1)} min)`).join(' &lt; ')}. En phase inverse, les plus polaires sortent d’abord.`)],
+[`Acides en ESI− : comparez l’aspirine et l’ibuprofène en ESI+ puis en ESI−.`,()=>nom(()=>{const a=stdP(),b=stdP();b.pol='-';b.add='nh4';const f=(p,i)=>Math.round(gk(p,i).h);return `Aspirine : ${f(a,'asa')} (ESI+) vs ${f(b,'asa')} (ESI−) ; ibuprofène : ${f(a,'ibu')} vs ${f(b,'ibu')}.`})],
+[`Remplacez l’acide formique par l’ammoniaque (pH 10). Comment évoluent les tR du propranolol et de l’ibuprofène ?`,()=>nom(()=>{const a=stdP(),b=stdP();b.add='nh3';const f=(p,i)=>gk(p,i).rt.toFixed(1);return `Propranolol : ${f(a,'pro')} → ${f(b,'pro')} min. Ibuprofène : ${f(a,'ibu')} → ${f(b,'ibu')} min.`})],
+[`Passez au TFA 0,1 %. Quel effet sur le signal et sur la forme du propranolol ?`,()=>nom(()=>{const a=stdP(),b=stdP();b.add='tfa';return `Caféine : ${Math.round(gk(a,'caf').h)} → ${Math.round(gk(b,'caf').h)}. Paires d’ions : meilleure forme, mais forte suppression ESI.`})],
+[`Cliquez « MRM caféine » puis cliquez m/z 138 et 110. Pourquoi le MRM est-il plus sélectif ?`,`138 = perte CH₃NCO (57), 110 = perte CO depuis 138. Deux filtres successifs (Q1 puis Q3) éliminent le bruit chimique.`],
+[`Observez la metformine : pourquoi son signal est-il affaibli ?`,()=>nom(()=>{const k=gk(stdP(),'met');return `Elle sort à ${k.rt.toFixed(2)} min (volume mort) : suppression d’ions. Passez en HILIC pour la retenir.`})],
+[`Comparez l’ordre d’élution C18 vs HILIC (utilisez « Figer l’essai »).`,()=>nom(()=>{const o=p=>model(p).pk.filter(k=>!k.out).sort((a,b)=>a.rt-b.rt).map(k=>`${k.c.n} (${k.rt.toFixed(1)})`).join(' &lt; ');return `C18 : ${o(stdP())}. HILIC : ${o(stdH())}.`})],
+[`Comparez la sensibilité metformine / caféine en C18 puis en HILIC.`,()=>nom(()=>{const f=(p,i)=>Math.round(gk(p,i).h);return `Metformine : ${f(stdP(),'met')} → ${f(stdH(),'met')} ; caféine : ${f(stdP(),'caf')} → ${f(stdH(),'caf')}.`})],
+[`Gamme du diazépam en matrice plasma sans puis avec SIL-IS.`,()=>nom(()=>{const p=stdP(),k=gk(p,'dia');return `Suppression ≈ ${Math.round(100*supp(k,p))} % : biais négatif sans SIL-IS, corrigé avec SIL-IS co-élué.`})],
+[`Cliquez « Peptide ESI+ » (Bradykinine, M = 1059,56 Da). Comment retrouver M à partir de [M+3H]³⁺ (354,19) et [M+2H]²⁺ (530,79) ? Que montre l’espacement des pics isotopiques ¹³C ?`,`M = z·(m/z − 1,0073) : 3×(354,19−1,0073) = 1059,56 Da et 2×(530,79−1,0073) = 1059,56 Da. L’écart ¹³C vaut 1/z : 0,33 Da pour z=3 et 0,50 Da pour z=2. À m/z max = 400, seul [M+3H]³⁺ entre dans la fenêtre !`],
+[`Sur la courbe « Optimisation CE », comparez l’énergie de collision optimale pour les transitions 195→138 et 195→110 de la caféine.`,`Le fragment 138,07 culmine à CE ≈ 22 eV tandis que 110,07 (perte secondaire de CO) culmine plus haut, à CE ≈ 30 eV. Cliquez sur la courbe pour vérifier le signal en mode MRM !`],
+[`Testez « Panne aléatoire » : comment distinguer un fritté colmaté, une bulle d’air, une contamination Na⁺ et une source encrassée ?`,`Fritté colmaté : P(t) surélevée (+380 bar) et pics élargis. Bulle d’air : P(t) oscillante et chutes brutales du signal. Contamination Na⁺ : [M+Na]⁺ domine [M+H]⁺ en ESI+. Source sale : baisse globale (×0,32) et bruit relevé, P(t) normale.`]];
+$('ex').innerHTML='<h2>Exercice guidé</h2>'+EX.map((e,i)=>`<p style="margin:6px 0 2px;font-size:12.5px"><b>${i+1}.</b> ${e[0]}</p><details><summary>Voir le corrigé</summary><p style="margin:4px 0;font-size:12.5px">${typeof e[1]=='function'?e[1]():e[1]}</p></details>`).join('');
+
+function zoom(f){if(!run)return;const T=tAxisMax(),a=ZV[0],b=ZV[1]||T,c=run.sel!=null&&f<1?run.sel:(a+b)/2,w=Math.max(.3,(b-a)*f);if(w>=T-.01)ZV=[0,0];else{const n0=Math.min(Math.max(0,c-w/2),T-w);ZV=[n0,n0+w]}draw()}
+function pan(d){if(!run||!ZV[1])return;const w=ZV[1]-ZV[0],a=Math.min(Math.max(0,ZV[0]+d*w),tAxisMax()-w);ZV=[a,a+w];draw()}
+$('z1').onclick=()=>zoom(.5);$('z2').onclick=()=>zoom(2);$('zl').onclick=()=>pan(-.4);$('zr').onclick=()=>pan(.4);
+$('z0').onclick=$('zreset').onclick=()=>{ZV=[0,0];if(run)draw()};$('zy').onchange=()=>{if(run)draw()};
+const rn=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return(u-3)/Math.sqrt(.5)};
+$('calC').innerHTML=D.map(c=>`<option value="${c.id}">${c.n}</option>`).join('');$('calC').value='caf';
+let CAL=null;
+function drawCal(){const[x,W,H]=fit($('calc'));x.clearRect(0,0,W,H);if(!CAL)return;const L=40,B=20,T=10,pw=W-L-12,ph=H-T-B,xm=110,ym=Math.max(...CAL.pts.map(q=>q[1]),...CAL.qc.map(q=>q[1]))*1.15||1,X=v=>L+v/xm*pw,Y=v=>T+ph-Math.max(0,v)/ym*ph;
+ x.strokeStyle='#243347';x.beginPath();x.moveTo(L,T);x.lineTo(L,T+ph);x.lineTo(L+pw,T+ph);x.stroke();
+ x.strokeStyle='#6fd3c4';x.lineWidth=1.5;x.beginPath();x.moveTo(X(0),Y(CAL.ic));x.lineTo(X(xm),Y(CAL.sl*xm+CAL.ic));x.stroke();
+ x.fillStyle='#f2a93b';CAL.pts.forEach(q=>{x.beginPath();x.arc(X(q[0]),Y(q[1]),3.5,0,6.3);x.fill()});
+ x.fillStyle='#fff';CAL.qc.forEach(q=>{const yu=Y(q[1]),xx=X(q[0]);x.beginPath();x.moveTo(xx,yu-6);x.lineTo(xx+5,yu);x.lineTo(xx,yu+6);x.lineTo(xx-5,yu);x.fill()});
+ x.fillStyle='#94a3b8';x.font='11px sans-serif';x.fillText('concentration (ng/mL)',L+pw-120,H-5);x.fillText('● étalons   ◆ contrôles qualité (QC)',L+8,T+12)}
+$('calRun').onclick=()=>{const id=$('calC').value,p=P();p.sel={};p.sel[id]=true;p.mxOn=false;const k=model(p).pk[0],msg=t=>{CAL=null;drawCal();$('calRes').innerHTML='<span style="color:var(--warn)">⚠ '+t+'</span>'};
+ if(!k||k.out)return msg('Composé non élué avec la méthode actuelle.');if(k.h<=0)return msg('Composé non détecté avec la polarité ou l’acquisition actuelles.');
+ const IS=$('calIS').checked,MX=$('calMx').checked,WT=$('calW').value=='2',N=+$('calN').value,sp=MX?supp(k,p):0,sa=.5*k.s*(1+k.tk)*1.2533,
+ areaC=C=>{const q=model({...p,conc:C}).pk[0];return q.h*q.s*(1+q.tk)*1.2533},aIS=areaC(100),cs=[1,2,5,10,50,100],qs=[3,40,80],
+ resp=(C,f)=>{const a=Math.max(0,areaC(C)*f*(1+.03*rn())+sa*rn());return IS?a/(Math.max(1e-9,aIS*f*(1+.02*rn()))):a},mean=a=>a.reduce((u,v)=>u+v,0)/a.length;
+ const pts=[];cs.forEach(C=>{for(let j=0;j<N;j++)pts.push([C,resp(C,1)])});
+ const w=pts.map(q=>WT?1/q[0]:1),sw=mean(w)*w.length,meanX=pts.reduce((a,q,i)=>a+w[i]*q[0],0)/sw,my=pts.reduce((a,q,i)=>a+w[i]*q[1],0)/sw,sxx=pts.reduce((a,q,i)=>a+w[i]*(q[0]-meanX)**2,0),sl=sxx>0?pts.reduce((a,q,i)=>a+w[i]*(q[0]-meanX)*(q[1]-my),0)/sxx:0,ic=my-sl*meanX;
+ if(!(sl>0)||!Number.isFinite(sl))return msg('Régression impossible : signal trop faible.');
+ const n=pts.length,ssTw=pts.reduce((a,q,i)=>a+w[i]*(q[1]-my)**2,0),ssRw=pts.reduce((a,q,i)=>a+w[i]*(q[1]-sl*q[0]-ic)**2,0),r2=ssTw>0?1-ssRw/ssTw:1;
+ const ssR=pts.reduce((a,q)=>a+(q[1]-sl*q[0]-ic)**2,0),sg=Math.sqrt(ssR/Math.max(1,n-2)),bc=y=>(y-ic)/sl;
+ const lv=cs.map((C,i)=>{const c=pts.filter(q=>q[0]==C).map(q=>bc(q[1])),m=mean(c),dv=(m-C)/C*100,cv=N>1&&Math.abs(m)>1e-9?Math.sqrt(c.reduce((a,v)=>a+(v-m)**2,0)/(N-1))/Math.abs(m)*100:null,lim=i?15:20;return{C,m,dv,cv,ok:Math.abs(dv)<=lim&&(cv==null||cv<=lim)}});
+ const qc=qs.map(q=>{const f=(1-sp)*(1+.15*sp*rn()),y=[];for(let j=0;j<N;j++)y.push(resp(q,f));const m=mean(y.map(bc)),dv=(m-q)/q*100;return{q,y:mean(y),m,dv,ok:Math.abs(dv)<=15}});
+ const ll=lv.find(l=>l.ok);CAL={pts,sl,ic,qc:qc.map(c=>[c.q,c.y])};drawCal();
+ const f1=v=>v.toFixed(1).replace('.',','),tr=(a,b,c,d,e)=>`<tr><td>${a}</td><td>${b}</td><td>${c}</td><td>${d}</td><td>${e?'✓':'✗'}</td></tr>`;
+ $('calRes').innerHTML=`<b>y = ${sl.toFixed(3)}·C ${ic>=0?'+':'−'} ${Math.abs(ic).toFixed(3)}</b> (${WT?'1/x':'non pondérée'}) · <b>${WT?'R² pondéré':'R²'} = ${r2.toFixed(4)}</b> · LLOQ <b>${ll?ll.C+' ng/mL':'> 100 ng/mL'}</b> · LOQ ind. ≈ ${(10*sg/sl).toFixed(1)} ng/mL<div class="table-wrap" style="margin-top:6px"><table><thead><tr><th>Niveau (ng/mL)</th><th>Retrouvé</th><th>Écart %</th><th>CV %</th><th>OK</th></tr></thead><tbody>`+lv.map(l=>tr(l.C+(l.C==1?' (LLOQ ±20 %)':''),f1(l.m),f1(l.dv),l.cv==null?'—':f1(l.cv),l.ok)).join('')+qc.map((c,i)=>tr('QC '+['bas','moyen','haut'][i]+' ('+c.q+')',f1(c.m),f1(c.dv),'—',c.ok)).join('')+`</tbody></table></div><p class="note">LOQ indicative sur résidus non pondérés. Étalons dans le solvant${MX?` ; QC en matrice ${p.mx=='ur'?'urinaire':'plasmatique'} (suppression ≈ ${Math.round(100*sp)} %)`:' ; QC dans le solvant'} ; tR ${k.rt.toFixed(2).replace('.',',')} min.</p>`+(MX&&!IS&&qc.some(c=>!c.ok)?'<p style="color:var(--warn);font-size:12.5px;margin:4px 0 0">⚠ QC hors critères : ajoutez un SIL-IS.</p>':'')};
+$('mfRun').onclick=()=>{const id=$('calC').value,p=P();p.sel={};p.sel[id]=true;p.mxOn=false;const k=model(p).pk[0],bad=t=>$('calRes').innerHTML='<span style="color:var(--warn)">⚠ '+t+'</span>';
+ if(!k||k.out||k.h<=0)return bad('Composé non élué ou non détecté.');
+ const sp=supp(k,p),Z=zones(p).map(z=>z[1]*Math.exp(-(((k.phi-z[0])/z[2])**2))),nm=p.col=='hi'?['phospholipides','sels']:['sels','phospholipides'],dom=sp<.03?'aucune zone de suppression':nm[Z[0]>=Z[1]?0:1],
+ avg=a=>a.reduce((u,v)=>u+v,0)/a.length,cv=a=>{const m=avg(a);return Math.abs(m)>1e-9?Math.sqrt(a.reduce((u,v)=>u+(v-m)**2,0)/(a.length-1))/Math.abs(m)*100:0},f1=v=>v.toFixed(2).replace('.',','),
+ L=[1,2,3,4,5,6].map(()=>{const f=(1-sp)*(1+.15*sp*rn());return[f*(1+.03*rn()),(1+.02*rn())/(1+.02*rn())]}),mf=L.map(l=>l[0]),mn=L.map(l=>l[1]),ok=c=>c<=15?'✓':'✗';
+ $('calRes').innerHTML=`<b>Effet de matrice ${p.mx=='ur'?'urinaire':'plasmatique'}, 6 lots</b> (tR ${k.rt.toFixed(2).replace('.',',')} min)<div class="table-wrap" style="margin-top:6px"><table><thead><tr><th></th><th>Facteur</th><th>CV %</th><th>OK</th></tr></thead><tbody><tr><td>Analyte seul</td><td>${f1(avg(mf))}</td><td>${cv(mf).toFixed(1).replace('.',',')}</td><td>${ok(cv(mf))}</td></tr><tr><td>Normalisé SIL-IS</td><td>${f1(avg(mn))}</td><td>${cv(mn).toFixed(1).replace('.',',')}</td><td>${ok(cv(mn))}</td></tr></tbody></table></div><p class="note">Suppression ≈ ${Math.round(100*sp)} %. Cause dominante : ${dom}. Critère : CV normalisé ≤ 15 %.</p>`};
+
+let ATT={Q:0,T:0,E:0},EXV={T:14,R:1.5};
+const makeEX=name=>{const R=mb(hs('ex|'+(name||'').trim().toLowerCase())),pick=a=>a[Math.floor(R()*a.length)];return{T:pick([13,14]),R:pick([1.5,1.6])}},mkEX=()=>{EXV=makeEX($('nm').value);$('exT').textContent=EXV.T;$('exR').textContent=String(EXV.R).replace('.',',')};
+const methodParams=p=>Object.fromEntries(Object.entries(p).filter(([k])=>k!=='sel'));
+function examEval(rawP,V){return nom(()=>{
+ const p={...rawP,sel:{...(rawP.sel||{})}};p.conc=100;p.vinj=5;p.el='gr';p.mxOn=false;if(p.b1g!=null)p.b1=p.b1g;D.forEach(c=>p.sel[c.id]=!c.opt);
+ const m=model(p),el=m.pk.filter(k=>!k.out).sort((a,b)=>a.rt-b.rt),w=k=>2*k.s*(1+k.tk),rs=el.slice(1).map((k,i)=>2*(k.rt-el[i].rt)/(w(k)+w(el[i]))),mr=rs.length?Math.min(...rs):0,det=el.filter(k=>k.h>=8).length;
+ const cr=[['Tous les 7 composés sont élués',el.length==7,el.length+'/7'],['Rs ≥ '+V.R+' entre pics voisins',el.length==7&&mr>=V.R,'Rs minimal '+mr.toFixed(2)],['Au moins 5 composés détectés',det>=5,det+' détectés'],['Aucun composé au volume mort',el.every(k=>k.mat==1),el.filter(k=>k.mat<1).length+' au volume mort'],['Analyse de '+V.T+' min au plus',m.tEnd<=V.T,m.tEnd.toFixed(1)+' min'],['Phase stable (C18 : ≥ 5 % B ; HILIC : ≤ 95 % B)',p.col=='hi'?p.b0<=95:p.b0>=5,'%B initial = '+p.b0+' %'],['Rééquilibration suffisante (≥ '+(p.col=='hi'?10:5)+' Vcol)',p.teq>=(p.col=='hi'?10:5)*m.t0,p.teq+' min / min '+((p.col=='hi'?10:5)*m.t0).toFixed(1)+' min']],sc=cr.filter(c=>c[1]).length,L=cr.map(c=>`${c[1]?'✓':'✗'} ${c[0]} (${c[2]})`);
+ return{cr,sc,L};
+})}
+$('exb').onclick=()=>{ATT.E++;const p=P(),isoWarn=p.el=='iso'?'<p class="note" style="color:var(--warn);margin:4px 0">⚠ Mode isocratique détecté : l’examen est évalué en gradient (b1g conservé pour regrade()).</p>':'',r=examEval({...p},EXV);$('exr').innerHTML=`<b>Score : ${r.sc}/${r.cr.length}</b> · tentative n° ${ATT.E}`+isoWarn+'<br>'+r.L.join('<br>');bilan('Mode Examen (défi de méthode)',r.sc,r.cr.length,r.L.concat([`Tentatives de correction : ${ATT.E}`]),{m:'E',p:methodParams(p),n:ATT.E})};
+$('el').onchange=()=>start();$('mxOn').addEventListener('change',()=>start());
+['supc','calM'].forEach(i=>$(i).addEventListener('change',()=>run&&draw()));
+$('mode').onchange=()=>{const m=$('mode').value;if(m=='simple'){$('mxOn').checked=false;S2.forEach(s=>$(s[0]).value=s[6]);$('acq').value='scan';$('sim').value='152.07, 195.09';$('mrm').value='195.09>138.07'}if(m=='exam'){FZ=[];HIDDEN_FAULT=null;$('faultMode').value='none';$('faultQuiz').style.display='none'}document.body.dataset.mode=m;if(run)start();else checks(P())};
+
+function bilan(mode,sc,max,lines,data){const pp=P(),b=`LC-MS virtuelle v17 · ${mode}\nÉtudiant : ${$('nm').value.trim()||'(nom non renseigné)'}\nDate : ${new Date().toLocaleString('fr-FR')}\nScore : ${sc}/${max}\nMéthode : ${pp.col}, ${pp.add}, ESI${pp.pol}, ${pp.acq}, ${pp.b0}→${pp.b1} %B en ${pp.tg}+${pp.th} min, ${pp.flow} mL/min\n`+lines.concat(journalLines()).join('\n')+(data?`\nDonnées : ${JSON.stringify(data)}`:'');$('bil').value=b+'\nCode : '+sig(b)}
+$('bilCopy').onclick=async()=>{const t=$('bil').value;if(!t){$('bilMsg').textContent='Aucun bilan à copier.';return}try{await navigator.clipboard.writeText(t);$('bilMsg').textContent='Bilan copié (avec la ligne Code).'}catch(_){$('bil').select();let ok=false;try{ok=document.execCommand('copy')}catch(__){}$('bilMsg').textContent=ok?'Bilan copié.':'Sélectionnez tout le texte et copiez manuellement.'}};
+const QC=[
+['En phase inverse (C18), quel composé sort en premier ?',['Metformine','Diazépam','Ibuprofène','Propranolol'],0,'la metformine, très polaire, est peu retenue par la C18.'],
+['Pourquoi l’acide acétylsalicylique donne-t-il peu de signal en ESI+ ?',['Il est trop volatil','Acide faible, il se déprotone plutôt en ESI−','Il n’est pas élué','Le gradient est trop rapide'],1,'les acides faibles forment facilement [M−H]⁻ en ESI−.'],
+['Quel effet a le TFA 0,1 % sur le signal ESI ?',['Il l’augmente','Il le diminue fortement','Il n’a aucun effet','Il change la polarité'],1,'le TFA améliore la forme des pics mais supprime le signal (paires d’ions).'],
+['Un composé qui sort au volume mort est exposé à :',['Une meilleure sensibilité','Une suppression d’ions par les sels et la matrice','Une fragmentation en source','Aucun effet particulier'],1,'les composés non retenus coéluent avec les sels et la matrice.'],
+['En HILIC, quel est le solvant fort de la phase mobile ?',['L’acétonitrile','L’eau','L’acide formique','L’hélium'],1,'en HILIC, l’eau élue les composés ; ils sont retenus à forte teneur en acétonitrile.'],
+['En HILIC, comment choisit-on la composition initiale ?',['Riche en eau','Riche en acétonitrile','50 % de chaque','Sans solvant organique'],1,'on part riche en acétonitrile (≈ 95 %) pour retenir les composés polaires.'],
+['Que provoque une forte tension de cône ?',['Le signal double toujours','L’ion moléculaire diminue et des fragments apparaissent en source','Le tR augmente','La polarité s’inverse'],1,'une tension de cône élevée fragmente les ions avant l’analyseur.'],
+['Quel mode offre le meilleur S/B pour doser un composé connu ?',['Scan','SIM','MRM','Les trois sont équivalents'],2,'le MRM applique deux filtres (précurseur puis fragment).'],
+['Que signifie Rs = 1,5 entre deux pics ?',['Totalement confondus','Séparés pratiquement jusqu’à la ligne de base','Même aire','Gradient trop long'],1,'Rs ≥ 1,5 correspond à une séparation à la ligne de base.'],
+['Quel est l’intérêt d’un étalon interne marqué (SIL-IS) ?',['Il augmente la sensibilité','Il corrige l’effet de matrice en co-éluant','Il remplace la calibration','Il raccourcit l’analyse'],1,'co-élué, il subit la même suppression d’ions : le rapport reste fiable.'],
+['Pourquoi utilise-t-on des additifs volatils en LC-MS ?',['Pour colorer la phase','Pour ne pas encrasser la source','Pour augmenter la pression','Pour allonger la rétention'],1,'les sels non volatils (phosphates) se déposent dans la source.']];
+const shuf=(a,R)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const makeQ=name=>{const R=RNGn(name);return shuf(QC,R).slice(0,5).map(q=>{const o=shuf(q[1].map((t,j)=>[t,j==q[2]]),R);return[q[0],o.map(x=>x[0]),o.findIndex(x=>x[1]),q[3]]})};
+let QS;const showQ=()=>{QS=makeQ($('nm').value);$('qb').innerHTML=QS.map((q,i)=>`<p style="margin:6px 0 2px;font-size:12.5px"><b>${i+1}.</b> ${q[0]}</p>`+q[1].map((o,j)=>`<label class="chk"><input type="radio" name="q${i}" value="${j}">${o}</label>`).join('')).join('');$('qr').innerHTML=''};showQ();
+$('qv').onclick=()=>{ATT.Q++;let sc=0;const ans=QS.map((q,i)=>{const r=document.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1}),L=[],Lb=[];QS.forEach((q,i)=>{const ok=ans[i]===q[2];if(ok)sc++;L.push(ok?`✓ ${i+1}. ${q[3][0].toUpperCase()+q[3].slice(1)}`:`✗ ${i+1}. Réponse incorrecte : vérifiez avec le simulateur, puis réessayez.`);Lb.push(`${ok?'✓':'✗'} ${i+1}.`)});$('qr').innerHTML=`<b>Score : ${sc}/${QS.length}</b> · tentative n° ${ATT.Q}<br>`+L.join('<br>')+'<br><small>La bonne réponse n’est expliquée qu’une fois trouvée. Le nombre de tentatives figure dans le bilan.</small>';bilan('Mode Simple (QCM)',sc,QS.length,Lb.concat([`Tentatives de correction : ${ATT.Q}`]),{m:'Q',a:ans,n:ATT.Q})};
+const makeTP=name=>{const R=RNGn(name),pick=a=>a[Math.floor(R()*a.length)],g=pick([8,10,12,15]),f=pick([.25,.3,.4,.5]),cA=pick([['caf','la caféine'],['par','le paracétamol'],['dia','le diazépam']]),cB=pick([['par','du paracétamol'],['dia','du diazépam'],['pro','du propranolol']]),mk=()=>{const p=stdP();p.tg=g;p.flow=f;return p},mh=()=>{const p=stdH();p.flow=f;return p},cx=` (gradient ${g} min, débit ${f} mL/min)`;
+return[[`tR de ${cA[1]} en min (standard C18, ESI+, AF)${cx}`,()=>nom(()=>gk(mk(),cA[0]).rt),.25,'min'],
+[`tR du propranolol en min avec NH₃ (pH 10), C18${cx}`,()=>nom(()=>{const p=mk();p.add='nh3';return gk(p,'pro').rt}),.3,'min'],
+[`Facteur de rétention k* ${cB[1]} (standard)${cx}`,()=>nom(()=>{const m=model(mk()),k=m.pk.find(k=>k.c.id==cB[0]);return(k.rt-m.tD-m.t0)/m.t0}),.3,''],
+[`tR de la metformine en min (HILIC, form. NH₄, ${f} mL/min)`,()=>nom(()=>gk(mh(),'met').rt),.4,'min'],
+['Biais en % du QC moyen (40 ng/mL) de diazépam en plasma, sans SIL-IS',()=>nom(()=>-100*supp(gk(stdP(),'dia'),stdP())),12,'%'],
+['Polarité à utiliser pour l’ibuprofène',null,0,'']]};
+const gradeTP=(T,ans)=>{let sc=0;const L=T.map((t,i)=>{const v=String(ans[i]??'').trim();let ok,txt;if(t[1]){const e=t[1](),vn=Number(v.replace(',','.'));ok=v!==''&&Number.isFinite(vn)&&Math.abs(vn-e)<=t[2];txt=`réponse ${v===''?'—':v}${ok?'':' · hors tolérance (±'+t[2]+(t[3]?' '+t[3]:'')+')'}`}else{ok=v=='n';txt=`réponse ${v==='n'?'ESI−':v==='p'?'ESI+':'—'}${ok?'':' · incorrecte'}`}if(ok)sc++;return`${ok?'✓':'✗'} ${i+1}. ${txt}`});return{sc,L}};
+let TP;const showTP=()=>{TP=makeTP($('nm').value);$('tpr').innerHTML='';$('tpb').innerHTML=TP.map((t,i)=>`<p style="margin:6px 0 2px;font-size:12.5px"><b>${i+1}.</b> ${t[0]}</p>`+(t[1]?`<input type="number" step="any" id="tp${i}" style="width:120px">`:`<select id="tp${i}" style="width:120px"><option value="">—</option><option value="p">ESI+</option><option value="n">ESI−</option></select>`)).join('')};showTP();
+$('tpv').onclick=()=>{ATT.T++;const ans=TP.map((t,i)=>$('tp'+i).value),r=gradeTP(TP,ans);$('tpr').innerHTML=`<b>Score : ${r.sc}/${TP.length}</b> · tentative n° ${ATT.T}<br>`+r.L.join('<br>')+'<br><small>Valeurs attendues masquées. Tentatives inscrites au bilan.</small>';bilan('Mode Complet (fiche de TP)',r.sc,TP.length,r.L.concat([`Tentatives de correction : ${ATT.T}`]),{m:'T',a:ans,n:ATT.T})};
+function regrade(L){const dl=L.find(x=>x.startsWith('Données : '));if(!dl)return null;let d;try{d=JSON.parse(dl.slice(10))}catch(_){return null}const nl=L.find(x=>x.startsWith('Étudiant : ')),raw=nl?nl.slice(11).trim():'',name=raw==='(nom non renseigné)'?'':raw,sl=L.find(x=>/^Score : \d+\/\d+$/.test(x));if(!sl)return null;const claimed=sl.slice(8);try{let sc,max;if(d.m==='Q'){const Q=makeQ(name);max=Q.length;sc=Q.filter((q,i)=>d.a[i]===q[2]).length}else if(d.m==='T'){const T=makeTP(name),r=gradeTP(T,d.a||[]);sc=r.sc;max=T.length}else if(d.m==='E'){const r=examEval({...d.p},makeEX(name));sc=r.sc;max=r.cr.length}else return null;return{ok:`${sc}/${max}`===claimed,sc,max,claimed}}catch(_){return null}}
+$('vbt').onclick=()=>{const L=$('vtx').value.replace(/\r/g,'').trim().split('\n'),c=L.pop()||'',okCode=c.startsWith('Code : ')&&c.slice(7).trim()==sig(L.join('\n'));if(!okCode){$('vrs').textContent='✗ Code incohérent : texte modifié ou incomplet';return}const rg=regrade(L);$('vrs').textContent=!rg?'✓ Code cohérent (aucune donnée pour re-corriger)':rg.ok?`✓ Code cohérent · score recalculé identique (${rg.sc}/${rg.max})`:`✗ Code cohérent mais score recalculé = ${rg.sc}/${rg.max}, annoncé ${rg.claimed}`};
+let prevNm=$('nm').value;
+$('nm').addEventListener('change',()=>{const hasAns=!!document.querySelector('#qb input[type=radio]:checked')||TP.some((_,i)=>$('tp'+i)&&$('tp'+i).value!=='');if(hasAns&&!confirm('Changer le nom régénère le QCM et la fiche de TP et efface vos réponses. Continuer ?')){$('nm').value=prevNm;return}prevNm=$('nm').value;ATT={Q:0,T:0,E:0};showQ();showTP();mkEX()});
+addEventListener('resize',()=>{drawCe();drawDiag();run&&draw()});
+renderJournal();mkEX();checks(P());
+</script></body></html>
